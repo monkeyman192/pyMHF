@@ -32,6 +32,7 @@ Current (0.2.6.dev)
 - Fixed an issue with nested groups. (`#123 <https://github.com/monkeyman192/pyMHF/issues/123>`_)
 - Dropped support for python 3.9. It has been EOL for quite some time so this is a long time coming really. ``from __future__ import annotations`` should no longer be required.
 - Added support for python 3.14 and above. This was achieved by updating pyrun-injected to 0.2.1 which fixes many of the injection issues we had before.
+- Completely re-wrote and re-structured how partial structs work. This has greatly improved how inheritence works, allowing for much more flexible use cases. See :doc:`here </docs/partial_structs>` for the full details.
 
 0.2.4 (16/08/2026)
 ------------------
