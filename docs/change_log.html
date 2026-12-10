@@ -405,6 +405,8 @@
 <li><p>Fixed an issue where the <code class="docutils literal notranslate"><span class="pre">pymhf_gui</span></code> attribute would show as <code class="docutils literal notranslate"><span class="pre">None</span></code> to type checkers on the <code class="docutils literal notranslate"><span class="pre">Mod</span></code> class instance.</p></li>
 <li><p>Added the ability to specify return types with annotations like <code class="docutils literal notranslate"><span class="pre">-&gt;</span> <span class="pre">Annotated[bool,</span> <span class="pre">c_bool]</span></code>.</p></li>
 <li><p>Other small changes to typing to hopefully make type checkers more happy and accurate.</p></li>
+<li><p>Fixed an issue where selecting the option to change the mod page when running <code class="docutils literal notranslate"><span class="pre">pymhf</span> <span class="pre">config</span></code> and then cancelling out caused the path to be set to an empty string.</p></li>
+<li><p>Added a “Mod Info” section to the automatic GUI which displays standard mod metadata attributes as well as custom ones.</p></li>
 </ul>
 </section>
 <section id="id5">

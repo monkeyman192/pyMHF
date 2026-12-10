@@ -535,6 +535,15 @@ To access this information, you can call a function on the detour method itself.
 <p>A tuple or list of other mods which are required as dependencies. See <a class="reference internal" href="inter_mod_functionality.html"><span class="doc">here</span></a> for more details on how it’s used.</p>
 </section>
 </section>
+<section id="custom-mod-metadata">
+<h2>Custom mod metadata<a class="headerlink" href="#custom-mod-metadata" title="Link to this heading">#</a></h2>
+<p>pyMHF supports custom metadata rendering in the Mod Info section of the gui.
+This metadata is specified in the mod by having an attribute which looks like <code class="docutils literal notranslate"><span class="pre">__pymhf_mod_info_{name}__</span></code>. So for example, <code class="docutils literal notranslate"><span class="pre">__pymhf_mod_info_website__</span> <span class="pre">=</span> <span class="pre">&quot;https://monkeyman192.github.io/pyMHF/&quot;</span></code> would be valid and would be rendered in the GUI as <code class="docutils literal notranslate"><span class="pre">Website:</span> <span class="pre">https://monkeyman192.github.io/pyMHF/</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Note that the <code class="docutils literal notranslate"><span class="pre">name</span></code> cannot contain spaces (the resulting class attribute must be valid).</p>
+</div>
+</section>
 </section>
 
 

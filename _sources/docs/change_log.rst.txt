@@ -16,6 +16,8 @@ Current (0.2.6.dev)
 - Fixed an issue where the ``pymhf_gui`` attribute would show as ``None`` to type checkers on the ``Mod`` class instance.
 - Added the ability to specify return types with annotations like ``-> Annotated[bool, c_bool]``.
 - Other small changes to typing to hopefully make type checkers more happy and accurate.
+- Fixed an issue where selecting the option to change the mod page when running ``pymhf config`` and then cancelling out caused the path to be set to an empty string.
+- Added a "Mod Info" section to the automatic GUI which displays standard mod metadata attributes as well as custom ones.
 
 0.2.5 (21/10/2026)
 ------------------
