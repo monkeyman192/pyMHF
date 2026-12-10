@@ -150,10 +150,10 @@ Defining functions to hook is done in much the same way as above, however, we si
 
 
     @partial_struct
-    class TkAudioID(ctypes.Structure):
-        mpacName: Annotated[str | None, Field(ctypes.c_char_p)]
-        muID: Annotated[int, Field(ctypes.c_uint32)]
-        mbValid: Annotated[bool, Field(ctypes.c_bool)]
+    class TkAudioID(Structure):
+        mpacName: Annotated[str | None, Field(c_char_p, 0x0)]
+        muID: Annotated[int, Field(c_uint32, 0x8)]
+        mbValid: Annotated[bool, Field(c_bool, 0xC)]
 
 
     class cTkAudioManager(Structure):

@@ -297,7 +297,7 @@ class GUI:
                 self._disable_mod(f"_enable_button_{mod}", mod)
             return
         mod_name = mod._mod_name
-        mod.pymhf_gui = self
+        mod._pymhf_gui = self
         widgets = self.widget_data.pop(mod_name, [])
 
         self._enable_mod(f"_enable_button_{mod_name}", mod_name)
@@ -498,7 +498,7 @@ class GUI:
             return
 
         mod_name = mod._mod_name
-        mod.pymhf_gui = self
+        mod._pymhf_gui = self
 
         dpg.add_tab(label=mod_name, tag=mod_name, parent="tabbar")
         dpg.set_item_user_data(mod_name, mod)
