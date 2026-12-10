@@ -397,6 +397,69 @@
 </div>
 <section id="ctypes-extensions">
 <h2>ctypes extensions<a class="headerlink" href="#ctypes-extensions" title="Link to this heading">#</a></h2>
+<section id="c-char-p">
+<h3><a class="reference internal" href="../api/pymhf.extensions.ctypes.html#pymhf.extensions.ctypes.c_char_p" title="pymhf.extensions.ctypes.c_char_p"><code class="xref py py-class docutils literal notranslate"><span class="pre">c_char_p</span></code></a><a class="headerlink" href="#c-char-p" title="Link to this heading">#</a></h3>
+<p>This is an experimental override for <code class="docutils literal notranslate"><span class="pre">ctypes.c_char_p</span></code> which can take strings as the argument, as well as auotmatically convert string arguments to itself when calling functions.
+This can make calling functions much cleaner and simpler:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># function definition:</span>
+
+<span class="nd">@partial_struct</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">cTkAudioManager</span><span class="p">(</span><span class="n">Structure</span><span class="p">):</span>
+    <span class="nd">@function_hook</span><span class="p">(</span><span class="s2">"4C 89 44 24 ? 55 53 56 57 41 55 41 56 48 8D 6C 24"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">RegisterNamedAudioObject</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">this</span><span class="p">:</span> <span class="s2">"c_arg_p[cTkAudioManager]"</span><span class="p">,</span>
+        <span class="n">result</span><span class="p">:</span> <span class="n">c_arg_p</span><span class="p">[</span><span class="n">TkAudioObject</span><span class="p">],</span>
+        <span class="n">lObject</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">c_uint64</span><span class="p">],</span>
+        <span class="n">lpObjectName</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">c_char_p</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">c_uint64</span><span class="p">]:</span> <span class="o">...</span>
+
+<span class="c1"># Calling it in a mod:</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">AudioNames</span><span class="p">(</span><span class="n">Mod</span><span class="p">):</span>
+    <span class="nd">@cTkAudioManager</span><span class="o">.</span><span class="n">RegisterNamedAudioObject</span><span class="o">.</span><span class="n">before</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">log_register</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">this</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioObject</span><span class="p">],</span> <span class="n">lObject</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">lpObjectName</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Registered audio object called </span><span class="si">{</span><span class="n">lpObjectName</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="nd">@gui_button</span><span class="p">(</span><span class="s2">"register"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">nms</span><span class="o">.</span><span class="n">TkAudioObject</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span><span class="o">.</span><span class="n">RegisterNamedAudioObject</span><span class="p">(</span><span class="n">ctypes</span><span class="o">.</span><span class="n">byref</span><span class="p">(</span><span class="n">res</span><span class="p">),</span> <span class="mi">1234</span><span class="p">,</span> <span class="s2">"the name"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The above skips most of the actual details of the mod, but it hopefully makes clear how the function can be called with a plain python string (and the type checker will not complain about it!).</p>
+</section>
+<section id="c-arg-p-t">
+<h3><code class="xref py py-class docutils literal notranslate"><span class="pre">c_arg_p[T]</span></code><a class="headerlink" href="#c-arg-p-t" title="Link to this heading">#</a></h3>
+<p>This type can be used to indicate that a function argument is a pointer.</p>
+<dl class="simple">
+<dt>This was introduced to get around a few issues:</dt><dd><ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">ctypes._Pointer</span></code> type isn’t normally a generic type.</p></li>
+<li><p>The most efficient way to pass a pointer to an object in python is by using <code class="docutils literal notranslate"><span class="pre">ctypes.byref</span></code>, but doing so causes issues with type checkers.</p></li>
+</ul>
+</dd>
+</dl>
+<p>At runtime <code class="docutils literal notranslate"><span class="pre">c_arg_p</span></code> is a thin wrapper around a <code class="docutils literal notranslate"><span class="pre">ctypes.POINTER</span></code> object, and when type-checking it’s a union of <code class="docutils literal notranslate"><span class="pre">ctypes._Pointer[T]</span> <span class="pre">|</span> <span class="pre">_CArgObject</span> <span class="pre">|</span> <span class="pre">None</span></code>.
+<code class="docutils literal notranslate"><span class="pre">None</span></code> is included to enable passing in nullptrs without causing type errors.</p>
+<p><strong>When to use</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">c_arg_p</span></code> should <em>only</em> be used when annotating the argument type in a function hook definition as seen in the example above.</p>
+<p>When you annotated the type of an argument for the detours (see the <code class="docutils literal notranslate"><span class="pre">log_register</span></code> function above) you should use a normal <code class="docutils literal notranslate"><span class="pre">ctypes._Pointer</span></code>, as well as when you annotate the type of a field.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The generic type substituted in for <code class="docutils literal notranslate"><span class="pre">T</span></code> MUST be (or subclass) one of the following:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ctypes._SimpleCData</span></code> (so things like <code class="docutils literal notranslate"><span class="pre">ctypes.c_uint32</span></code>, <code class="docutils literal notranslate"><span class="pre">ctypes.c_bool</span></code> etc.)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ctypes.Structure</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ctypes._Pointer</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ctypes.Array</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ctypes.Union</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pymhf.extensions.ctypes.c_enum8</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pymhf.extensions.ctypes.c_enum16</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pymhf.extensions.ctypes.c_enum32</span></code></p></li>
+</ul>
+</div>
+</section>
 <section id="c-char-p32">
 <h3><a class="reference internal" href="../api/pymhf.extensions.ctypes.html#pymhf.extensions.ctypes.c_char_p32" title="pymhf.extensions.ctypes.c_char_p32"><code class="xref py py-class docutils literal notranslate"><span class="pre">c_char_p32</span></code></a><a class="headerlink" href="#c-char-p32" title="Link to this heading">#</a></h3>
 <p>This class is a wrapper around the <code class="docutils literal notranslate"><span class="pre">ctypes.c_uint32</span></code> type to emulate the <code class="docutils literal notranslate"><span class="pre">ctypes.c_char_p</span></code> type. This is required because using <code class="docutils literal notranslate"><span class="pre">ctypes.c_char_p</span></code> as the type of a function argument can cause issues when the hooked function is called.</p>

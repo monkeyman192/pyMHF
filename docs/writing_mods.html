@@ -530,9 +530,9 @@ To access this information, you can call a function on the detour method itself.
 <p>If the value is <code class="docutils literal notranslate"><span class="pre">IGNORE</span></code>, then any hooks which can’t be found in a mod will be ignored and the mod will still be loaded if possible. This is the default option.</p>
 <p>If the valaue is <code class="docutils literal notranslate"><span class="pre">DISABLE</span></code>, then if any hooks are unable to be found then the mod will be disabled and any hooks which had been found, or any key bindings of custom callbacks will all be rolled back and disabled.</p>
 </section>
-<section id="dependencies-list-str-none">
-<h3><code class="docutils literal notranslate"><span class="pre">__dependencies__:</span> <span class="pre">list[str]</span> <span class="pre">|</span> <span class="pre">None</span></code><a class="headerlink" href="#dependencies-list-str-none" title="Link to this heading">#</a></h3>
-<p>A list of other mods which are required as dependencies. See <a class="reference internal" href="inter_mod_functionality.html"><span class="doc">here</span></a> for more details on how it’s used.</p>
+<section id="dependencies-tuple-str-list-str-none">
+<h3><code class="docutils literal notranslate"><span class="pre">__dependencies__:</span> <span class="pre">tuple[str]</span> <span class="pre">|</span> <span class="pre">list[str]</span> <span class="pre">|</span> <span class="pre">None</span></code><a class="headerlink" href="#dependencies-tuple-str-list-str-none" title="Link to this heading">#</a></h3>
+<p>A tuple or list of other mods which are required as dependencies. See <a class="reference internal" href="inter_mod_functionality.html"><span class="doc">here</span></a> for more details on how it’s used.</p>
 </section>
 </section>
 </section>

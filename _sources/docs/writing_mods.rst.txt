@@ -175,8 +175,8 @@ If the value is ``IGNORE``, then any hooks which can't be found in a mod will be
 
 If the valaue is ``DISABLE``, then if any hooks are unable to be found then the mod will be disabled and any hooks which had been found, or any key bindings of custom callbacks will all be rolled back and disabled.
 
-``__dependencies__: list[str] | None``
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+``__dependencies__: tuple[str] | list[str] | None``
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A list of other mods which are required as dependencies. See :doc:`here </docs/inter_mod_functionality>` for more details on how it's used.
+A tuple or list of other mods which are required as dependencies. See :doc:`here </docs/inter_mod_functionality>` for more details on how it's used.
 

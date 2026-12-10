@@ -12,6 +12,10 @@ Current (0.2.6.dev)
 - Improved handling of gui variables which get invalid default values. (`#127 <https://github.com/monkeyman192/pyMHF/issues/127>`_)
 - Introduced a new :py:class:`~pymhf.core.mod_loader.ModSettings` class which configures how a mod behaves. (`#128 <https://github.com/monkeyman192/pyMHF/issues/128>`_)
 - Fixed an issue where selecting the option to change the mod page when running ``pymhf config`` and then cancelling out caused the path to be set to an empty stirng.
+- Added two new types to ``pymhf.extensions.ctypes``: :py:class:`~pymhf.extensions.ctypes.c_char_p` and :py:class:`~pymhf.extensions.ctypes.c_arg_p` in an attempt to approve typing of struct fields and function hook arguments.
+- Fixed an issue where the ``pymhf_gui`` attribute would show as ``None`` to type checkers on the ``Mod`` class instance.
+- Added the ability to specify return types with annotations like ``-> Annotated[bool, c_bool]``.
+- Other small changes to typing to hopefully make type checkers more happy and accurate.
 
 0.2.5 (21/10/2026)
 ------------------
