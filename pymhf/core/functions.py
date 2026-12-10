@@ -1,7 +1,7 @@
 import ctypes
 import inspect
 from functools import lru_cache
-from typing import Any, Callable, NamedTuple, Type, _AnnotatedAlias, get_args
+from typing import Annotated, Any, Callable, NamedTuple, Type, get_args, get_origin
 
 from typing_extensions import get_type_hints
 
@@ -65,6 +65,11 @@ def _get_funcdef(func: Callable) -> FuncDef:
     _restype = func_type_hints.pop("return", type(None))
     if _restype is type(None):
         restype = None
+    elif get_origin(_restype) is Annotated:
+        # Handle the cases of annotated returns.
+        _, res_meta, *extra = get_args(_restype)
+        if len(extra) == 0 and issubclass(res_meta, ctypes._SimpleCData):
+            restype = res_meta
     elif issubclass(_restype, ctypes._SimpleCData):
         restype = _restype
     else:
@@ -77,13 +82,14 @@ def _get_funcdef(func: Callable) -> FuncDef:
             if name in func_type_hints:
                 argtype = func_type_hints[name]
                 # Check if the type is an annotation. If it is, then extract the actual type.
-                if isinstance(argtype, _AnnotatedAlias):
-                    if len(meta := argtype.__metadata__) == 1:
-                        argtype = meta[0]
+                if get_origin(argtype) is Annotated:
+                    _, field_meta, *extra = get_args(argtype)
+                    if len(extra) == 0:
+                        argtype = field_meta
                     else:
                         raise TypeError(
-                            f"Invalid annotation {meta!r} for argument {name!r}. For Annotated types they "
-                            "must have their 'python' type and their 'ctype' like "
+                            f"Invalid annotation {argtype!r} for argument {name!r}. For "
+                            "Annotated types they must have their 'python' type and their 'ctype' like "
                             "`Annotated[int, ctypes.c_int32]`."
                         )
                 if issubclass(argtype, get_args(CTYPES)):

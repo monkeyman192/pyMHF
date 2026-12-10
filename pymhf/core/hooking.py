@@ -1087,7 +1087,7 @@ class FunctionHook(Generic[P, R]):
             logger.exception(f"There was an exception calling {self._func.__qualname__!r}")
             return None
 
-    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R | None:
+    def __call__(self, *args: P.args, **kwargs: P.kwargs) -> R:  # type: ignore
         # This initial check is to check if the first argument was a function.
         # This will only happen if the function is being used as a decorator.
         # if this check fails, then we are calling the function under "normal" usage.
@@ -1100,17 +1100,17 @@ class FunctionHook(Generic[P, R]):
         if self._is_static:
             # For a static method, we don't need to worry about any binding, we can just call it with the
             # provided arguments.
-            return self._call(*args, **kwargs)
+            return self._call(*args, **kwargs)  # type: ignore
         else:
             # For a non-static method, we need to do more work since we need to get the instance the method is
             # bound to, and then get the address of it and pass it in as the first argument.
             if self._bound_class is not None:
                 try:
                     if self.this_is_pointer:
-                        return self._call(ctypes.byref(self._bound_class), *args, **kwargs)
+                        return self._call(ctypes.byref(self._bound_class), *args, **kwargs)  # type: ignore
                     else:
                         # If it's not a pointer, then we'll assume it's an int and pass the address...
-                        return self._call(ctypes.addressof(self._bound_class), *args, **kwargs)
+                        return self._call(ctypes.addressof(self._bound_class), *args, **kwargs)  # type: ignore
                 except Exception:
                     logger.exception(f"Failed to call {self._func.__qualname__} with args {args}")
             else:

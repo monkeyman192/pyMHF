@@ -3,7 +3,7 @@
 import ctypes
 import types
 from enum import IntEnum
-from typing import Generic, Type, TypeVar
+from typing import TYPE_CHECKING, Generic, Type, TypeVar
 
 from typing_extensions import TypeAlias
 
@@ -14,6 +14,39 @@ IE = TypeVar("IE", bound=IntEnum)
 # Bypass hack to allow ctypes basic types to be subclassed.
 # c/o https://github.com/python/cpython/issues/73456#issuecomment-1093737626
 super_bypass: TypeAlias = super
+
+
+class c_char_p(ctypes.c_char_p):
+    """Overwritten version of the base ctypes.c_char_p to accept str value constructors as well as implicit
+    casting from a string to a c_char_p when calling functions.
+
+    Note: This will hopefully obsolete the following `c_char_p32` and `c_char_p64` types below."""
+
+    @classmethod
+    def from_param(cls, value: str | bytes):
+        if value is None:
+            return None
+        if isinstance(value, str):
+            value = value.encode("utf-8")
+        return ctypes.c_char_p.from_param(value)
+
+    def __str__(self) -> str:
+        if self.value is not None:
+            return self.value.decode()
+        return ""
+
+    def __format__(self, format_spec: str) -> str:
+        return str(self)
+
+    def __repr__(self) -> str:
+        return str(self)
+
+    @property
+    def address(self) -> int:
+        """Return the address in memory the string pointed to by this object exists at."""
+        if (res := ctypes.cast(self, ctypes.c_void_p).value) is not None:
+            return res
+        return 0
 
 
 class c_char_p64(ctypes.c_uint64):
@@ -88,7 +121,7 @@ class c_enum(Generic[IE]):
         return other == self.value
 
 
-class c_enum8(c_enum, ctypes.c_uint8):
+class c_enum8(c_enum[IE], ctypes.c_uint8):
     """c_int8 wrapper for enums."""
 
     def __class_getitem__(cls: Type["c_enum8"], enum_type: Type[IE]):
@@ -110,7 +143,7 @@ class c_enum8(c_enum, ctypes.c_uint8):
             return _cls
 
 
-class c_enum16(c_enum, ctypes.c_uint16):
+class c_enum16(c_enum[IE], ctypes.c_uint16):
     """c_int16 wrapper for enums."""
 
     def __class_getitem__(cls: Type["c_enum16"], enum_type: Type[IE]):
@@ -132,7 +165,7 @@ class c_enum16(c_enum, ctypes.c_uint16):
             return _cls
 
 
-class c_enum32(c_enum, ctypes.c_uint32):
+class c_enum32(c_enum[IE], ctypes.c_uint32):
     """c_int32 wrapper for enums."""
 
     def __class_getitem__(cls: Type["c_enum32"], enum_type: Type[IE]):
@@ -165,3 +198,18 @@ CTYPES = (
     | c_enum16
     | c_enum32
 )
+
+T = TypeVar("T", bound=CTYPES)
+
+if TYPE_CHECKING:
+    from _ctypes import _CArgObject
+
+    # For type checking purposes, we want to be able pointers which are used as arguments to accept
+    # ctypes.byref(T) as a valid type.
+    c_arg_p: TypeAlias = "ctypes._Pointer[T] | _CArgObject | None"
+    c_arg_p.__doc__ = "A generic pointer type which should be used to type arguments which are pointers."
+else:
+    # At run time, we simply create a wrapper around returning a concrete pointer object.
+    class c_arg_p:
+        def __class_getitem__(cls, item):
+            return ctypes.POINTER(item)

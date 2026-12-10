@@ -244,7 +244,7 @@ class Mod(ABC):
     __description__: str | None = None
     __version__: str | None = None
     __settings__: ModSettings | None = None
-    __dependencies__: list[str] | None = None
+    __dependencies__: tuple[str] | None = None
 
     _custom_callbacks: set[CustomTriggerProtocol]
     _gui_widgets: list[GUIElementProtocol[WidgetData] | GroupWidgetData]
@@ -328,7 +328,16 @@ class Mod(ABC):
                         )
                     self._http_endpoints[method].append(func)
 
-        self.pymhf_gui: GUI | None = None
+        self._pymhf_gui: "GUI | None" = None
+
+    @property
+    def pymhf_gui(self) -> "GUI":
+        if self._pymhf_gui is not None:
+            return self._pymhf_gui
+        raise RuntimeError(
+            "dearpygui not installed. If you are on 32bit python there is nothing you can do. "
+            "On 64bit python, add `gui` as an optional dependency to pymhf like `pymhf[gui]`."
+        )
 
     @property
     def _mod_name(self):
@@ -700,7 +709,7 @@ class ModManager:
             iter_ = self.mods.items()
         for _mod_name, mod in iter_:
             if dependencies := getattr(mod, "__dependencies__"):
-                if not isinstance(dependencies, list):
+                if not isinstance(dependencies, (tuple, list)):
                     logger.warning(
                         f"Invalid type for dependencies: {type(dependencies)}. It will be ignored."
                     )
