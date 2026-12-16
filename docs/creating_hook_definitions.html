@@ -312,6 +312,8 @@
 <li class="toctree-l1"><a class="reference internal" href="inter_mod_functionality.html">Inter-mod functionality</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partial_structs.html">Partial Structs</a></li>
 
+
+
 <li class="toctree-l1"><a class="reference internal" href="container_structs.html">Container Structs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="single_file_mods.html">Single-file mods</a></li>
 <li class="toctree-l1"><a class="reference internal" href="extension_types.html">Extension types</a></li>
@@ -391,7 +393,7 @@
   <section id="creating-hook-definitions">
 <h1>Creating hook definitions<a class="headerlink" href="#creating-hook-definitions" title="Link to this heading">#</a></h1>
 <p>Whether you are writing a library, or writing a single-file mod, pyMHF provides a convenient way of declaring the information required to hook or call any given function relating to a binary, whether it be imported, exported or a function defined within the binary.</p>
-<p>This functionality is provided by the <a class="reference internal" href="../api/pymhf.core.hooking.html#pymhf.core.hooking.function_hook" title="pymhf.core.hooking.function_hook"><code class="xref py py-class docutils literal notranslate"><span class="pre">function_hook</span></code></a> and <a class="reference internal" href="../api/pymhf.core.hooking.html#pymhf.core.hooking.static_function_hook" title="pymhf.core.hooking.static_function_hook"><code class="xref py py-class docutils literal notranslate"><span class="pre">static_function_hook</span></code></a> functions, to decorate non-static and static methods/functions respectively.</p>
+<p>This functionality is provided by the <code class="xref py py-class docutils literal notranslate"><span class="pre">function_hook</span></code> and <code class="xref py py-class docutils literal notranslate"><span class="pre">static_function_hook</span></code> functions, to decorate non-static and static methods/functions respectively.</p>
 <p>These decorators do a few things when applied:</p>
 <ol class="arabic simple">
 <li><p>The decorated function/method is inspected and the argument names and type hints are collected and used to construct a <code class="docutils literal notranslate"><span class="pre">FuncDef</span></code> object which is used by pyMHF to tell minhook how to hook the required function.</p></li>
@@ -514,60 +516,59 @@ If the binary receives updates, then the <code class="docutils literal notransla
 <span class="linenos"> 3</span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
 <span class="linenos"> 4</span>
 <span class="linenos"> 5</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mod</span>
-<span class="linenos"> 6</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.hooking</span><span class="w"> </span><span class="kn">import</span> <span class="n">Structure</span><span class="p">,</span> <span class="n">function_hook</span>
+<span class="linenos"> 6</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.hooking</span><span class="w"> </span><span class="kn">import</span> <span class="n">function_hook</span>
 <span class="linenos"> 7</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_main_window_active</span>
 <span class="linenos"> 8</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.gui.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">gui_button</span>
-<span class="linenos"> 9</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.structs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">partial_struct</span>
+<span class="linenos"> 9</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.structs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">PartialStruct</span>
 <span class="linenos">10</span>
 <span class="linenos">11</span><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">()</span>
 <span class="linenos">12</span>
 <span class="linenos">13</span>
-<span class="linenos">14</span><span class="nd">@partial_struct</span>
-<span class="linenos">15</span><span class="k">class</span><span class="w"> </span><span class="nc">TkAudioID</span><span class="p">(</span><span class="n">Structure</span><span class="p">):</span>
-<span class="linenos">16</span>    <span class="n">mpacName</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">c_char_p</span><span class="p">,</span> <span class="mh">0x0</span><span class="p">)]</span>
-<span class="linenos">17</span>    <span class="n">muID</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">c_uint32</span><span class="p">,</span> <span class="mh">0x8</span><span class="p">)]</span>
-<span class="linenos">18</span>    <span class="n">mbValid</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">c_bool</span><span class="p">,</span> <span class="mh">0xC</span><span class="p">)]</span>
+<span class="linenos">14</span><span class="k">class</span><span class="w"> </span><span class="nc">TkAudioID</span><span class="p">(</span><span class="n">PartialStruct</span><span class="p">):</span>
+<span class="linenos">15</span>    <span class="n">mpacName</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">c_char_p</span><span class="p">,</span> <span class="mh">0x0</span><span class="p">)]</span>
+<span class="linenos">16</span>    <span class="n">muID</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">c_uint32</span><span class="p">,</span> <span class="mh">0x8</span><span class="p">)]</span>
+<span class="linenos">17</span>    <span class="n">mbValid</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">c_bool</span><span class="p">,</span> <span class="mh">0xC</span><span class="p">)]</span>
+<span class="linenos">18</span>
 <span class="linenos">19</span>
-<span class="linenos">20</span>
-<span class="linenos">21</span><span class="k">class</span><span class="w"> </span><span class="nc">cTkAudioManager</span><span class="p">(</span><span class="n">Structure</span><span class="p">):</span>
-<span class="linenos">22</span>    <span class="nd">@function_hook</span><span class="p">(</span><span class="s2">"48 83 EC ? 33 C9 4C 8B D2 89 4C 24 ? 49 8B C0 48 89 4C 24 ? 45 33 C9"</span><span class="p">)</span>
-<span class="linenos">23</span>    <span class="k">def</span><span class="w"> </span><span class="nf">Play</span><span class="p">(</span>
-<span class="linenos">24</span>        <span class="bp">self</span><span class="p">,</span>
-<span class="linenos">25</span>        <span class="n">this</span><span class="p">:</span> <span class="s2">"ctypes._Pointer[cTkAudioManager]"</span><span class="p">,</span>
-<span class="linenos">26</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
-<span class="linenos">27</span>        <span class="nb">object</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int64</span><span class="p">,</span>
-<span class="linenos">28</span>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_bool</span><span class="p">:</span>
-<span class="linenos">29</span>        <span class="o">...</span>
+<span class="linenos">20</span><span class="k">class</span><span class="w"> </span><span class="nc">cTkAudioManager</span><span class="p">(</span><span class="n">PartialStruct</span><span class="p">):</span>
+<span class="linenos">21</span>    <span class="nd">@function_hook</span><span class="p">(</span><span class="s2">"48 83 EC ? 33 C9 4C 8B D2 89 4C 24 ? 49 8B C0 48 89 4C 24 ? 45 33 C9"</span><span class="p">)</span>
+<span class="linenos">22</span>    <span class="k">def</span><span class="w"> </span><span class="nf">Play</span><span class="p">(</span>
+<span class="linenos">23</span>        <span class="bp">self</span><span class="p">,</span>
+<span class="linenos">24</span>        <span class="n">this</span><span class="p">:</span> <span class="s2">"ctypes._Pointer[cTkAudioManager]"</span><span class="p">,</span>
+<span class="linenos">25</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
+<span class="linenos">26</span>        <span class="nb">object</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int64</span><span class="p">,</span>
+<span class="linenos">27</span>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_bool</span><span class="p">:</span>
+<span class="linenos">28</span>        <span class="o">...</span>
+<span class="linenos">29</span>
 <span class="linenos">30</span>
-<span class="linenos">31</span>
-<span class="linenos">32</span><span class="k">class</span><span class="w"> </span><span class="nc">AudioNames</span><span class="p">(</span><span class="n">Mod</span><span class="p">):</span>
-<span class="linenos">33</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="linenos">34</span>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-<span class="linenos">35</span>        <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">36</span>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">37</span>        <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="linenos">38</span>        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">39</span>
-<span class="linenos">40</span>    <span class="nd">@gui_button</span><span class="p">(</span><span class="s2">"Play sound"</span><span class="p">)</span>
-<span class="linenos">41</span>    <span class="k">def</span><span class="w"> </span><span class="nf">play_sound</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="linenos">42</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span><span class="p">:</span>
-<span class="linenos">43</span>            <span class="n">set_main_window_active</span><span class="p">()</span>
-<span class="linenos">44</span>            <span class="n">audioid</span> <span class="o">=</span> <span class="n">TkAudioID</span><span class="p">()</span>
-<span class="linenos">45</span>            <span class="n">audioid</span><span class="o">.</span><span class="n">muID</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span>
-<span class="linenos">46</span>            <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span><span class="o">.</span><span class="n">Play</span><span class="p">(</span><span class="n">event</span><span class="o">=</span><span class="n">ctypes</span><span class="o">.</span><span class="n">addressof</span><span class="p">(</span><span class="n">audioid</span><span class="p">),</span> <span class="nb">object</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span><span class="p">)</span>
-<span class="linenos">47</span>
-<span class="linenos">48</span>    <span class="nd">@cTkAudioManager</span><span class="o">.</span><span class="n">Play</span><span class="o">.</span><span class="n">after</span>
-<span class="linenos">49</span>    <span class="k">def</span><span class="w"> </span><span class="nf">after_play</span><span class="p">(</span>
-<span class="linenos">50</span>        <span class="bp">self</span><span class="p">,</span>
-<span class="linenos">51</span>        <span class="n">this</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">cTkAudioManager</span><span class="p">],</span>
-<span class="linenos">52</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
-<span class="linenos">53</span>        <span class="n">object_</span><span class="p">,</span>
-<span class="linenos">54</span>    <span class="p">):</span>
-<span class="linenos">55</span>        <span class="n">audioID</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">contents</span>
-<span class="linenos">56</span>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"After play; this: </span><span class="si">{</span><span class="n">this</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">audioID</span><span class="o">.</span><span class="n">muID</span><span class="si">}</span><span class="s2">, object: </span><span class="si">{</span><span class="n">object_</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="linenos">57</span>        <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span> <span class="o">=</span> <span class="n">this</span><span class="o">.</span><span class="n">contents</span>
-<span class="linenos">58</span>        <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="o">=</span> <span class="n">audioID</span><span class="o">.</span><span class="n">muID</span>
-<span class="linenos">59</span>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="o">=</span> <span class="n">object_</span>
+<span class="linenos">31</span><span class="k">class</span><span class="w"> </span><span class="nc">AudioNames</span><span class="p">(</span><span class="n">Mod</span><span class="p">):</span>
+<span class="linenos">32</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">33</span>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<span class="linenos">34</span>        <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">35</span>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">36</span>        <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">37</span>        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">38</span>
+<span class="linenos">39</span>    <span class="nd">@gui_button</span><span class="p">(</span><span class="s2">"Play sound"</span><span class="p">)</span>
+<span class="linenos">40</span>    <span class="k">def</span><span class="w"> </span><span class="nf">play_sound</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">41</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span><span class="p">:</span>
+<span class="linenos">42</span>            <span class="n">set_main_window_active</span><span class="p">()</span>
+<span class="linenos">43</span>            <span class="n">audioid</span> <span class="o">=</span> <span class="n">TkAudioID</span><span class="p">()</span>
+<span class="linenos">44</span>            <span class="n">audioid</span><span class="o">.</span><span class="n">muID</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span>
+<span class="linenos">45</span>            <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span><span class="o">.</span><span class="n">Play</span><span class="p">(</span><span class="n">event</span><span class="o">=</span><span class="n">ctypes</span><span class="o">.</span><span class="n">addressof</span><span class="p">(</span><span class="n">audioid</span><span class="p">),</span> <span class="nb">object</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span><span class="p">)</span>
+<span class="linenos">46</span>
+<span class="linenos">47</span>    <span class="nd">@cTkAudioManager</span><span class="o">.</span><span class="n">Play</span><span class="o">.</span><span class="n">after</span>
+<span class="linenos">48</span>    <span class="k">def</span><span class="w"> </span><span class="nf">after_play</span><span class="p">(</span>
+<span class="linenos">49</span>        <span class="bp">self</span><span class="p">,</span>
+<span class="linenos">50</span>        <span class="n">this</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">cTkAudioManager</span><span class="p">],</span>
+<span class="linenos">51</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
+<span class="linenos">52</span>        <span class="n">object_</span><span class="p">,</span>
+<span class="linenos">53</span>    <span class="p">):</span>
+<span class="linenos">54</span>        <span class="n">audioID</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">contents</span>
+<span class="linenos">55</span>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"After play; this: </span><span class="si">{</span><span class="n">this</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">audioID</span><span class="o">.</span><span class="n">muID</span><span class="si">}</span><span class="s2">, object: </span><span class="si">{</span><span class="n">object_</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="linenos">56</span>        <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span> <span class="o">=</span> <span class="n">this</span><span class="o">.</span><span class="n">contents</span>
+<span class="linenos">57</span>        <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="o">=</span> <span class="n">audioID</span><span class="o">.</span><span class="n">muID</span>
+<span class="linenos">58</span>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="o">=</span> <span class="n">object_</span>
 </pre></div>
 </div>
 </div>
@@ -576,7 +577,7 @@ This method uses the <code class="docutils literal notranslate"><span class="pre
 <p>One implication of the above is that the first argument of the method decorated with the <code class="docutils literal notranslate"><span class="pre">function_hook</span></code> decorator should always be <code class="docutils literal notranslate"><span class="pre">this</span></code> (generally typed as <code class="docutils literal notranslate"><span class="pre">ctypes._Pointer[&lt;class</span> <span class="pre">type&gt;]</span></code>. For more details see <a class="reference internal" href="#hint-specify-this-type"><span class="std std-ref">here</span></a>). On the other hand, any function decorated with <code class="docutils literal notranslate"><span class="pre">static_function_hook</span></code> will not have <code class="docutils literal notranslate"><span class="pre">this</span></code> as an argument.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">function_hook</span></code> decorator MUST be applied to methods of a <a class="reference internal" href="../api/pymhf.core.hooking.html#pymhf.core.hooking.Structure" title="pymhf.core.hooking.Structure"><code class="xref py py-class docutils literal notranslate"><span class="pre">Structure</span></code></a>. This class is a thin wrapper around the <code class="docutils literal notranslate"><span class="pre">ctypes.Structure</span></code> class, but we require this for the calling functionality to work correctly (check out the source code if you are curious why!)
+<p>The <code class="docutils literal notranslate"><span class="pre">function_hook</span></code> decorator MUST be applied to methods of a <a class="reference internal" href="../api/pymhf.core.structs.html#pymhf.core.structs.PartialStruct" title="pymhf.core.structs.PartialStruct"><code class="xref py py-class docutils literal notranslate"><span class="pre">PartialStruct</span></code></a>. This class is a thin wrapper around the <code class="docutils literal notranslate"><span class="pre">ctypes.Structure</span></code> class, but we require this for the calling functionality to work correctly (check out the source code if you are curious why!)
 The <code class="docutils literal notranslate"><span class="pre">static_function_hook</span></code> doesn’t have this restriction (but it is permissible)</p>
 <p>Because of this, you cannot use the <code class="docutils literal notranslate"><span class="pre">function_hook</span></code> decorator on a plain function, it MUST be used on a method!</p>
 </div>
@@ -604,79 +605,76 @@ The methods also need the <code class="docutils literal notranslate"><span class
 <span class="linenos"> 2</span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="linenos"> 3</span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">overload</span>
 <span class="linenos"> 4</span>
-<span class="linenos"> 5</span><span class="kn">import</span><span class="w"> </span><span class="nn">pymhf.core._internal</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_internal</span>
-<span class="linenos"> 6</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mod</span>
-<span class="linenos"> 7</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.hooking</span><span class="w"> </span><span class="kn">import</span> <span class="n">Structure</span><span class="p">,</span> <span class="n">function_hook</span>
-<span class="linenos"> 8</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_main_window_active</span>
-<span class="linenos"> 9</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.gui.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">gui_button</span>
-<span class="linenos">10</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.structs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">partial_struct</span>
-<span class="linenos">11</span>
-<span class="linenos">12</span><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">()</span>
+<span class="linenos"> 5</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mod</span>
+<span class="linenos"> 6</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.hooking</span><span class="w"> </span><span class="kn">import</span> <span class="n">function_hook</span>
+<span class="linenos"> 7</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_main_window_active</span>
+<span class="linenos"> 8</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.gui.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">gui_button</span>
+<span class="linenos"> 9</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.structs</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">PartialStruct</span>
+<span class="linenos">10</span>
+<span class="linenos">11</span><span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">()</span>
+<span class="linenos">12</span>
 <span class="linenos">13</span>
-<span class="linenos">14</span>
-<span class="linenos">15</span><span class="nd">@partial_struct</span>
-<span class="linenos">16</span><span class="k">class</span><span class="w"> </span><span class="nc">TkAudioID</span><span class="p">(</span><span class="n">ctypes</span><span class="o">.</span><span class="n">Structure</span><span class="p">):</span>
-<span class="linenos">17</span>    <span class="n">mpacName</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">ctypes</span><span class="o">.</span><span class="n">c_char_p</span><span class="p">)]</span>
-<span class="linenos">18</span>    <span class="n">muID</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">ctypes</span><span class="o">.</span><span class="n">c_uint32</span><span class="p">)]</span>
-<span class="linenos">19</span>    <span class="n">mbValid</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">ctypes</span><span class="o">.</span><span class="n">c_bool</span><span class="p">)]</span>
-<span class="linenos">20</span>
-<span class="linenos">21</span>
-<span class="linenos">22</span><span class="nd">@partial_struct</span>
-<span class="linenos">23</span><span class="k">class</span><span class="w"> </span><span class="nc">cTkAudioManager</span><span class="p">(</span><span class="n">Structure</span><span class="p">):</span>
-<span class="linenos">24</span>    <span class="nd">@function_hook</span><span class="p">(</span><span class="s2">"48 89 5C 24 ? 48 89 6C 24 ? 56 48 83 EC ? 48 8B F1 48 8B C2"</span><span class="p">,</span> <span class="n">overload_id</span><span class="o">=</span><span class="s2">"attenuated"</span><span class="p">)</span>
-<span class="linenos">25</span>    <span class="nd">@overload</span>
-<span class="linenos">26</span>    <span class="k">def</span><span class="w"> </span><span class="nf">Play</span><span class="p">(</span>
-<span class="linenos">27</span>        <span class="bp">self</span><span class="p">,</span>
-<span class="linenos">28</span>        <span class="n">this</span><span class="p">:</span> <span class="s2">"ctypes._Pointer[cTkAudioManager]"</span><span class="p">,</span>
-<span class="linenos">29</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
-<span class="linenos">30</span>        <span class="n">position</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_uint64</span><span class="p">,</span>
-<span class="linenos">31</span>        <span class="nb">object</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int64</span><span class="p">,</span>
-<span class="linenos">32</span>        <span class="n">attenuationScale</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_float</span><span class="p">,</span>
-<span class="linenos">33</span>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_bool</span><span class="p">:</span>
-<span class="linenos">34</span>        <span class="o">...</span>
-<span class="linenos">35</span>
-<span class="linenos">36</span>    <span class="nd">@function_hook</span><span class="p">(</span><span class="s2">"48 83 EC ? 33 C9 4C 8B D2 89 4C 24 ? 49 8B C0 48 89 4C 24 ? 45 33 C9"</span><span class="p">,</span> <span class="n">overload_id</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">)</span>
-<span class="linenos">37</span>    <span class="nd">@overload</span>
-<span class="linenos">38</span>    <span class="k">def</span><span class="w"> </span><span class="nf">Play</span><span class="p">(</span>
-<span class="linenos">39</span>        <span class="bp">self</span><span class="p">,</span>
-<span class="linenos">40</span>        <span class="n">this</span><span class="p">:</span> <span class="s2">"ctypes._Pointer[cTkAudioManager]"</span><span class="p">,</span>
-<span class="linenos">41</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
-<span class="linenos">42</span>        <span class="nb">object</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int64</span><span class="p">,</span>
-<span class="linenos">43</span>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_bool</span><span class="p">:</span>
-<span class="linenos">44</span>        <span class="o">...</span>
-<span class="linenos">45</span>
-<span class="linenos">46</span>
-<span class="linenos">47</span><span class="k">class</span><span class="w"> </span><span class="nc">AudioNames</span><span class="p">(</span><span class="n">Mod</span><span class="p">):</span>
-<span class="linenos">48</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="linenos">49</span>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-<span class="linenos">50</span>        <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="linenos">51</span>        <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="linenos">52</span>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="linenos">53</span>
-<span class="linenos">54</span>    <span class="nd">@gui_button</span><span class="p">(</span><span class="s2">"Play sound"</span><span class="p">)</span>
-<span class="linenos">55</span>    <span class="k">def</span><span class="w"> </span><span class="nf">play_sound</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="linenos">56</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span><span class="p">:</span>
-<span class="linenos">57</span>            <span class="n">set_main_window_active</span><span class="p">()</span>
-<span class="linenos">58</span>            <span class="n">audioid</span> <span class="o">=</span> <span class="n">TkAudioID</span><span class="p">()</span>
-<span class="linenos">59</span>            <span class="n">audioid</span><span class="o">.</span><span class="n">muID</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span>
-<span class="linenos">60</span>            <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span><span class="o">.</span><span class="n">Play</span><span class="o">.</span><span class="n">overload</span><span class="p">(</span><span class="s2">"normal"</span><span class="p">)(</span><span class="n">event</span><span class="o">=</span><span class="n">ctypes</span><span class="o">.</span><span class="n">addressof</span><span class="p">(</span><span class="n">audioid</span><span class="p">),</span> <span class="nb">object</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span><span class="p">)</span>
-<span class="linenos">61</span>
-<span class="linenos">62</span>    <span class="nd">@cTkAudioManager</span><span class="o">.</span><span class="n">Play</span><span class="o">.</span><span class="n">overload</span><span class="p">(</span><span class="s2">"normal"</span><span class="p">)</span><span class="o">.</span><span class="n">after</span>
-<span class="linenos">63</span>    <span class="k">def</span><span class="w"> </span><span class="nf">after_play</span><span class="p">(</span>
-<span class="linenos">64</span>        <span class="bp">self</span><span class="p">,</span>
-<span class="linenos">65</span>        <span class="n">this</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">cTkAudioManager</span><span class="p">],</span>
-<span class="linenos">66</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
-<span class="linenos">67</span>        <span class="n">object_</span><span class="p">,</span>
-<span class="linenos">68</span>    <span class="p">):</span>
-<span class="linenos">69</span>        <span class="n">audioID</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">contents</span>
-<span class="linenos">70</span>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"After play; this: </span><span class="si">{</span><span class="n">this</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">audioID</span><span class="o">.</span><span class="n">muID</span><span class="si">}</span><span class="s2">, object: </span><span class="si">{</span><span class="n">object_</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="linenos">71</span>        <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span> <span class="o">=</span> <span class="n">this</span><span class="o">.</span><span class="n">contents</span>
-<span class="linenos">72</span>        <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="o">=</span> <span class="n">audioID</span><span class="o">.</span><span class="n">muID</span>
-<span class="linenos">73</span>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="o">=</span> <span class="n">object_</span>
-<span class="linenos">74</span>
-<span class="linenos">75</span>    <span class="nd">@cTkAudioManager</span><span class="o">.</span><span class="n">Play</span><span class="o">.</span><span class="n">overload</span><span class="p">(</span><span class="s2">"attenuated"</span><span class="p">)</span><span class="o">.</span><span class="n">after</span>
-<span class="linenos">76</span>    <span class="k">def</span><span class="w"> </span><span class="nf">after_play_attenuated</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
-<span class="linenos">77</span>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Just played an attenuated sound: </span><span class="si">{</span><span class="n">args</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="linenos">14</span><span class="k">class</span><span class="w"> </span><span class="nc">TkAudioID</span><span class="p">(</span><span class="n">PartialStruct</span><span class="p">):</span>
+<span class="linenos">15</span>    <span class="n">mpacName</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">ctypes</span><span class="o">.</span><span class="n">c_char_p</span><span class="p">)]</span>
+<span class="linenos">16</span>    <span class="n">muID</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">ctypes</span><span class="o">.</span><span class="n">c_uint32</span><span class="p">)]</span>
+<span class="linenos">17</span>    <span class="n">mbValid</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Field</span><span class="p">(</span><span class="n">ctypes</span><span class="o">.</span><span class="n">c_bool</span><span class="p">)]</span>
+<span class="linenos">18</span>
+<span class="linenos">19</span>
+<span class="linenos">20</span><span class="k">class</span><span class="w"> </span><span class="nc">cTkAudioManager</span><span class="p">(</span><span class="n">PartialStruct</span><span class="p">):</span>
+<span class="linenos">21</span>    <span class="nd">@function_hook</span><span class="p">(</span><span class="s2">"48 89 5C 24 ? 48 89 6C 24 ? 56 48 83 EC ? 48 8B F1 48 8B C2"</span><span class="p">,</span> <span class="n">overload_id</span><span class="o">=</span><span class="s2">"attenuated"</span><span class="p">)</span>
+<span class="linenos">22</span>    <span class="nd">@overload</span>
+<span class="linenos">23</span>    <span class="k">def</span><span class="w"> </span><span class="nf">Play</span><span class="p">(</span>
+<span class="linenos">24</span>        <span class="bp">self</span><span class="p">,</span>
+<span class="linenos">25</span>        <span class="n">this</span><span class="p">:</span> <span class="s2">"ctypes._Pointer[cTkAudioManager]"</span><span class="p">,</span>
+<span class="linenos">26</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
+<span class="linenos">27</span>        <span class="n">position</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_uint64</span><span class="p">,</span>
+<span class="linenos">28</span>        <span class="nb">object</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int64</span><span class="p">,</span>
+<span class="linenos">29</span>        <span class="n">attenuationScale</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_float</span><span class="p">,</span>
+<span class="linenos">30</span>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_bool</span><span class="p">:</span>
+<span class="linenos">31</span>        <span class="o">...</span>
+<span class="linenos">32</span>
+<span class="linenos">33</span>    <span class="nd">@function_hook</span><span class="p">(</span><span class="s2">"48 83 EC ? 33 C9 4C 8B D2 89 4C 24 ? 49 8B C0 48 89 4C 24 ? 45 33 C9"</span><span class="p">,</span> <span class="n">overload_id</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">)</span>
+<span class="linenos">34</span>    <span class="nd">@overload</span>
+<span class="linenos">35</span>    <span class="k">def</span><span class="w"> </span><span class="nf">Play</span><span class="p">(</span>
+<span class="linenos">36</span>        <span class="bp">self</span><span class="p">,</span>
+<span class="linenos">37</span>        <span class="n">this</span><span class="p">:</span> <span class="s2">"ctypes._Pointer[cTkAudioManager]"</span><span class="p">,</span>
+<span class="linenos">38</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
+<span class="linenos">39</span>        <span class="nb">object</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_int64</span><span class="p">,</span>
+<span class="linenos">40</span>    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">c_bool</span><span class="p">:</span>
+<span class="linenos">41</span>        <span class="o">...</span>
+<span class="linenos">42</span>
+<span class="linenos">43</span>
+<span class="linenos">44</span><span class="k">class</span><span class="w"> </span><span class="nc">AudioNames</span><span class="p">(</span><span class="n">Mod</span><span class="p">):</span>
+<span class="linenos">45</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">46</span>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<span class="linenos">47</span>        <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">48</span>        <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">49</span>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">50</span>
+<span class="linenos">51</span>    <span class="nd">@gui_button</span><span class="p">(</span><span class="s2">"Play sound"</span><span class="p">)</span>
+<span class="linenos">52</span>    <span class="k">def</span><span class="w"> </span><span class="nf">play_sound</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">53</span>        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span><span class="p">:</span>
+<span class="linenos">54</span>            <span class="n">set_main_window_active</span><span class="p">()</span>
+<span class="linenos">55</span>            <span class="n">audioid</span> <span class="o">=</span> <span class="n">TkAudioID</span><span class="p">()</span>
+<span class="linenos">56</span>            <span class="n">audioid</span><span class="o">.</span><span class="n">muID</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span>
+<span class="linenos">57</span>            <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span><span class="o">.</span><span class="n">Play</span><span class="o">.</span><span class="n">overload</span><span class="p">(</span><span class="s2">"normal"</span><span class="p">)(</span><span class="n">event</span><span class="o">=</span><span class="n">ctypes</span><span class="o">.</span><span class="n">addressof</span><span class="p">(</span><span class="n">audioid</span><span class="p">),</span> <span class="nb">object</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span><span class="p">)</span>
+<span class="linenos">58</span>
+<span class="linenos">59</span>    <span class="nd">@cTkAudioManager</span><span class="o">.</span><span class="n">Play</span><span class="o">.</span><span class="n">overload</span><span class="p">(</span><span class="s2">"normal"</span><span class="p">)</span><span class="o">.</span><span class="n">after</span>
+<span class="linenos">60</span>    <span class="k">def</span><span class="w"> </span><span class="nf">after_play</span><span class="p">(</span>
+<span class="linenos">61</span>        <span class="bp">self</span><span class="p">,</span>
+<span class="linenos">62</span>        <span class="n">this</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">cTkAudioManager</span><span class="p">],</span>
+<span class="linenos">63</span>        <span class="n">event</span><span class="p">:</span> <span class="n">ctypes</span><span class="o">.</span><span class="n">_Pointer</span><span class="p">[</span><span class="n">TkAudioID</span><span class="p">],</span>
+<span class="linenos">64</span>        <span class="n">object_</span><span class="p">,</span>
+<span class="linenos">65</span>    <span class="p">):</span>
+<span class="linenos">66</span>        <span class="n">audioID</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">contents</span>
+<span class="linenos">67</span>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"After play; this: </span><span class="si">{</span><span class="n">this</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">audioID</span><span class="o">.</span><span class="n">muID</span><span class="si">}</span><span class="s2">, object: </span><span class="si">{</span><span class="n">object_</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="linenos">68</span>        <span class="bp">self</span><span class="o">.</span><span class="n">audio_manager</span> <span class="o">=</span> <span class="n">this</span><span class="o">.</span><span class="n">contents</span>
+<span class="linenos">69</span>        <span class="bp">self</span><span class="o">.</span><span class="n">event_id</span> <span class="o">=</span> <span class="n">audioID</span><span class="o">.</span><span class="n">muID</span>
+<span class="linenos">70</span>        <span class="bp">self</span><span class="o">.</span><span class="n">obj_id</span> <span class="o">=</span> <span class="n">object_</span>
+<span class="linenos">71</span>
+<span class="linenos">72</span>    <span class="nd">@cTkAudioManager</span><span class="o">.</span><span class="n">Play</span><span class="o">.</span><span class="n">overload</span><span class="p">(</span><span class="s2">"attenuated"</span><span class="p">)</span><span class="o">.</span><span class="n">after</span>
+<span class="linenos">73</span>    <span class="k">def</span><span class="w"> </span><span class="nf">after_play_attenuated</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">):</span>
+<span class="linenos">74</span>        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Just played an attenuated sound: </span><span class="si">{</span><span class="n">args</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -734,7 +732,7 @@ Depending on whether you mark the hooks as <code class="docutils literal notrans
 <section id="function-type-hints">
 <span id="id1"></span><h3>Function type hints<a class="headerlink" href="#function-type-hints" title="Link to this heading">#</a></h3>
 <p>As mentioned at the start of this document, it is critical that the functions which are decorated with these two decorators have correct and complete type hints.
-These types MUST be either a ctypes plain type (eg. <code class="docutils literal notranslate"><span class="pre">ctypes.c_uint32</span></code>), a ctypes pointer to some type, or a class which inherits from <code class="docutils literal notranslate"><span class="pre">ctypes.Structure</span></code>. Note that the <a class="reference internal" href="../api/pymhf.core.hooking.html#pymhf.core.hooking.Structure" title="pymhf.core.hooking.Structure"><code class="xref py py-class docutils literal notranslate"><span class="pre">Structure</span></code></a> inherits from this so a type inheriting from this type is also permissible.</p>
+These types MUST be either a ctypes plain type (eg. <code class="docutils literal notranslate"><span class="pre">ctypes.c_uint32</span></code>), a ctypes pointer to some type, or a class which inherits from <code class="docutils literal notranslate"><span class="pre">ctypes.Structure</span></code>. Note that the <a class="reference internal" href="../api/pymhf.core.structs.html#pymhf.core.structs.PartialStruct" title="pymhf.core.structs.PartialStruct"><code class="xref py py-class docutils literal notranslate"><span class="pre">PartialStruct</span></code></a> inherits from this so a type inheriting from this type is also permissible.</p>
 <p>To improve type hinting, it is however possible to specify the type using <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Annotated">typing.Annotated</a>.
 For example, instead of writing</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@function_hook</span><span class="p">(</span><span class="s2">"AB CD EF"</span><span class="p">)</span>
@@ -770,15 +768,13 @@ Internally pyMHF does fix this issue so if this line isn’t included your code 
 <section id="creating-new-empty-instances-of-classes">
 <h3>Creating new empty instances of classes<a class="headerlink" href="#creating-new-empty-instances-of-classes" title="Link to this heading">#</a></h3>
 <p>Often when calling a function from the binary you’ll need to pass in a pointer to a class which may be populated with some data.
-pyMHF makes this easy by providing the <a class="reference internal" href="../api/pymhf.core.hooking.html#pymhf.core.hooking.Structure.new_empty" title="pymhf.core.hooking.Structure.new_empty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Structure.new_empty()</span></code></a> classmethod class which will allocate enough memory for the structure as per its definition and return an instance of the class bound to this memory region.</p>
+pyMHF makes this easy by providing the <a class="reference internal" href="../api/pymhf.core.structs.html#pymhf.core.structs.PartialStruct.new_empty" title="pymhf.core.structs.PartialStruct.new_empty"><code class="xref py py-meth docutils literal notranslate"><span class="pre">PartialStruct.new_empty()</span></code></a> classmethod class which will allocate enough memory for the structure as per its definition and return an instance of the class bound to this memory region.</p>
 <p>We can see how to use this below:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ctypes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.hooking</span><span class="w"> </span><span class="kn">import</span> <span class="n">Structure</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.structs</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial_struct</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.structs</span><span class="w"> </span><span class="kn">import</span> <span class="n">PartialStruct</span>
 
-<span class="nd">@partial_struct</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Vector</span><span class="p">(</span><span class="n">Structure</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Vector</span><span class="p">(</span><span class="n">PartialStruct</span><span class="p">):</span>
     <span class="n">_total_size_</span> <span class="o">=</span> <span class="mh">0x10</span>
     <span class="n">x</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">ctypes</span><span class="o">.</span><span class="n">c_float</span><span class="p">,</span> <span class="mh">0x0</span><span class="p">]</span>
     <span class="n">y</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">ctypes</span><span class="o">.</span><span class="n">c_float</span><span class="p">,</span> <span class="mh">0x4</span><span class="p">]</span>

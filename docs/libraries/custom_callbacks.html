@@ -312,6 +312,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../inter_mod_functionality.html">Inter-mod functionality</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../partial_structs.html">Partial Structs</a></li>
 
+
+
 <li class="toctree-l1"><a class="reference internal" href="../container_structs.html">Container Structs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../single_file_mods.html">Single-file mods</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../extension_types.html">Extension types</a></li>
@@ -457,37 +459,42 @@ If this isn’t provided then the fallback time will be <code class="docutils li
 <span class="linenos"> 2</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetourTime</span>
 <span class="linenos"> 3</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.gui.decorators</span><span class="w"> </span><span class="kn">import</span> <span class="n">no_gui</span>
 <span class="linenos"> 4</span><span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.hooking</span><span class="w"> </span><span class="kn">import</span> <span class="n">hook_manager</span>
-<span class="linenos"> 5</span><span class="kn">import</span><span class="w"> </span><span class="nn">pymhf.core._internal</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_internal</span>
-<span class="linenos"> 6</span>
-<span class="linenos"> 7</span><span class="c1"># Internal imports for various constants etc defined by the library.</span>
-<span class="linenos"> 8</span><span class="kn">import</span><span class="w"> </span><span class="nn">hooks</span>
-<span class="linenos"> 9</span><span class="kn">import</span><span class="w"> </span><span class="nn">StateEnum</span>
-<span class="linenos">10</span>
-<span class="linenos">11</span><span class="nd">@no_gui</span>
-<span class="linenos">12</span><span class="k">class</span><span class="w"> </span><span class="nc">_INTERNAL_Main</span><span class="p">(</span><span class="n">Mod</span><span class="p">):</span>
+<span class="linenos"> 5</span>
+<span class="linenos"> 6</span><span class="c1"># Internal imports for various constants etc defined by the library.</span>
+<span class="linenos"> 7</span><span class="kn">import</span><span class="w"> </span><span class="nn">hooks</span>
+<span class="linenos"> 8</span><span class="kn">import</span><span class="w"> </span><span class="nn">StateEnum</span>
+<span class="linenos"> 9</span>
+<span class="linenos">10</span><span class="nd">@dataclass</span>
+<span class="linenos">11</span><span class="k">class</span><span class="w"> </span><span class="nc">InternalState</span><span class="p">(</span><span class="n">ModState</span><span class="p">):</span>
+<span class="linenos">12</span>    <span class="n">game_loaded</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="linenos">13</span>
-<span class="linenos">14</span>    <span class="nd">@hooks</span><span class="o">.</span><span class="n">cTkFSMState</span><span class="o">.</span><span class="n">StateChange</span><span class="o">.</span><span class="n">after</span>
-<span class="linenos">15</span>    <span class="k">def</span><span class="w"> </span><span class="nf">state_change</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">this</span><span class="p">,</span> <span class="n">lNewStateID</span><span class="p">,</span> <span class="n">lpUserData</span><span class="p">,</span> <span class="n">lbForceRestart</span><span class="p">):</span>
-<span class="linenos">16</span>        <span class="k">if</span> <span class="n">lNewStateID</span> <span class="o">==</span> <span class="n">StateEnum</span><span class="o">.</span><span class="n">ApplicationGameModeSelectorState</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
-<span class="linenos">17</span>            <span class="n">curr_gamestate</span> <span class="o">=</span> <span class="n">_internal</span><span class="o">.</span><span class="n">GameState</span><span class="o">.</span><span class="n">game_loaded</span>
-<span class="linenos">18</span>            <span class="n">_internal</span><span class="o">.</span><span class="n">GameState</span><span class="o">.</span><span class="n">game_loaded</span> <span class="o">=</span> <span class="kc">True</span>
-<span class="linenos">19</span>            <span class="k">if</span> <span class="n">_internal</span><span class="o">.</span><span class="n">GameState</span><span class="o">.</span><span class="n">game_loaded</span> <span class="o">!=</span> <span class="n">curr_gamestate</span><span class="p">:</span>
-<span class="linenos">20</span>                <span class="c1"># Only call this the first time the game loads</span>
-<span class="linenos">21</span>                <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="s2">"MODESELECTOR"</span><span class="p">,</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">AFTER</span><span class="p">)</span>
-<span class="linenos">22</span>                <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="s2">"MODESELECTOR"</span><span class="p">,</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">NONE</span><span class="p">)</span>
-<span class="linenos">23</span>        <span class="k">else</span><span class="p">:</span>
-<span class="linenos">24</span>            <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="n">lNewStateID</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">AFTER</span><span class="p">)</span>
-<span class="linenos">25</span>            <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="n">lNewStateID</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">NONE</span><span class="p">)</span>
-<span class="linenos">26</span>
-<span class="linenos">27</span>    <span class="nd">@hooks</span><span class="o">.</span><span class="n">cGcApplication</span><span class="o">.</span><span class="n">Update</span><span class="o">.</span><span class="n">before</span>
-<span class="linenos">28</span>    <span class="k">def</span><span class="w"> </span><span class="nf">_main_loop_before</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">this</span><span class="p">):</span>
-<span class="linenos">29</span><span class="w">        </span><span class="sd">""" The main application loop. Run any before functions here. """</span>
-<span class="linenos">30</span>        <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="s2">"MAIN_LOOP"</span><span class="p">,</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">BEFORE</span><span class="p">)</span>
+<span class="linenos">14</span>
+<span class="linenos">15</span><span class="nd">@no_gui</span>
+<span class="linenos">16</span><span class="k">class</span><span class="w"> </span><span class="nc">_INTERNAL_Main</span><span class="p">(</span><span class="n">Mod</span><span class="p">):</span>
+<span class="linenos">17</span>    <span class="n">internal_state</span> <span class="o">=</span> <span class="n">InternalState</span><span class="p">()</span>
+<span class="linenos">18</span>
+<span class="linenos">19</span>    <span class="nd">@hooks</span><span class="o">.</span><span class="n">cTkFSMState</span><span class="o">.</span><span class="n">StateChange</span><span class="o">.</span><span class="n">after</span>
+<span class="linenos">20</span>    <span class="k">def</span><span class="w"> </span><span class="nf">state_change</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">this</span><span class="p">,</span> <span class="n">lNewStateID</span><span class="p">,</span> <span class="n">lpUserData</span><span class="p">,</span> <span class="n">lbForceRestart</span><span class="p">):</span>
+<span class="linenos">21</span>        <span class="k">if</span> <span class="n">lNewStateID</span> <span class="o">==</span> <span class="n">StateEnum</span><span class="o">.</span><span class="n">ApplicationGameModeSelectorState</span><span class="o">.</span><span class="n">value</span><span class="p">:</span>
+<span class="linenos">22</span>            <span class="n">curr_gamestate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">internal_state</span><span class="o">.</span><span class="n">game_loaded</span>
+<span class="linenos">23</span>            <span class="bp">self</span><span class="o">.</span><span class="n">internal_state</span><span class="o">.</span><span class="n">game_loaded</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="linenos">24</span>            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">internal_state</span><span class="o">.</span><span class="n">game_loaded</span> <span class="o">!=</span> <span class="n">curr_gamestate</span><span class="p">:</span>
+<span class="linenos">25</span>                <span class="c1"># Only call this the first time the game loads</span>
+<span class="linenos">26</span>                <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="s2">"MODESELECTOR"</span><span class="p">,</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">AFTER</span><span class="p">)</span>
+<span class="linenos">27</span>                <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="s2">"MODESELECTOR"</span><span class="p">,</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">NONE</span><span class="p">)</span>
+<span class="linenos">28</span>        <span class="k">else</span><span class="p">:</span>
+<span class="linenos">29</span>            <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="n">lNewStateID</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">AFTER</span><span class="p">)</span>
+<span class="linenos">30</span>            <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="n">lNewStateID</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">NONE</span><span class="p">)</span>
 <span class="linenos">31</span>
-<span class="linenos">32</span>    <span class="nd">@hooks</span><span class="o">.</span><span class="n">cGcApplication</span><span class="o">.</span><span class="n">Update</span><span class="o">.</span><span class="n">after</span>
-<span class="linenos">33</span>    <span class="k">def</span><span class="w"> </span><span class="nf">_main_loop_after</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">this</span><span class="p">):</span>
-<span class="linenos">34</span><span class="w">        </span><span class="sd">""" The main application loop. Run any after functions here. """</span>
-<span class="linenos">35</span>        <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="s2">"MAIN_LOOP"</span><span class="p">,</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">AFTER</span><span class="p">)</span>
+<span class="linenos">32</span>    <span class="nd">@hooks</span><span class="o">.</span><span class="n">cGcApplication</span><span class="o">.</span><span class="n">Update</span><span class="o">.</span><span class="n">before</span>
+<span class="linenos">33</span>    <span class="k">def</span><span class="w"> </span><span class="nf">_main_loop_before</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">this</span><span class="p">):</span>
+<span class="linenos">34</span><span class="w">        </span><span class="sd">""" The main application loop. Run any before functions here. """</span>
+<span class="linenos">35</span>        <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="s2">"MAIN_LOOP"</span><span class="p">,</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">BEFORE</span><span class="p">)</span>
+<span class="linenos">36</span>
+<span class="linenos">37</span>    <span class="nd">@hooks</span><span class="o">.</span><span class="n">cGcApplication</span><span class="o">.</span><span class="n">Update</span><span class="o">.</span><span class="n">after</span>
+<span class="linenos">38</span>    <span class="k">def</span><span class="w"> </span><span class="nf">_main_loop_after</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">this</span><span class="p">):</span>
+<span class="linenos">39</span><span class="w">        </span><span class="sd">""" The main application loop. Run any after functions here. """</span>
+<span class="linenos">40</span>        <span class="n">hook_manager</span><span class="o">.</span><span class="n">call_custom_callbacks</span><span class="p">(</span><span class="s2">"MAIN_LOOP"</span><span class="p">,</span> <span class="n">DetourTime</span><span class="o">.</span><span class="n">AFTER</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>

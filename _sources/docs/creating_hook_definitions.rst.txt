@@ -141,22 +141,21 @@ Defining functions to hook is done in much the same way as above, however, we si
     from typing import Annotated
 
     from pymhf import Mod
-    from pymhf.core.hooking import Structure, function_hook
+    from pymhf.core.hooking import function_hook
     from pymhf.core.utils import set_main_window_active
     from pymhf.gui.decorators import gui_button
-    from pymhf.core.structs import Field, partial_struct
+    from pymhf.core.structs import Field, PartialStruct
 
     logger = logging.getLogger()
 
 
-    @partial_struct
-    class TkAudioID(Structure):
+    class TkAudioID(PartialStruct):
         mpacName: Annotated[str | None, Field(c_char_p, 0x0)]
         muID: Annotated[int, Field(c_uint32, 0x8)]
         mbValid: Annotated[bool, Field(c_bool, 0xC)]
 
 
-    class cTkAudioManager(Structure):
+    class cTkAudioManager(PartialStruct):
         @function_hook("48 83 EC ? 33 C9 4C 8B D2 89 4C 24 ? 49 8B C0 48 89 4C 24 ? 45 33 C9")
         def Play(
             self,
@@ -202,7 +201,7 @@ This method uses the ``function_hook`` decorator, not the ``static_function_hook
 One implication of the above is that the first argument of the method decorated with the ``function_hook`` decorator should always be ``this`` (generally typed as ``ctypes._Pointer[<class type>]``. For more details see :ref:`here <hint_specify_this_type>`). On the other hand, any function decorated with ``static_function_hook`` will not have ``this`` as an argument.
 
 .. important::
-    The ``function_hook`` decorator MUST be applied to methods of a :class:`~pymhf.core.hooking.Structure`. This class is a thin wrapper around the ``ctypes.Structure`` class, but we require this for the calling functionality to work correctly (check out the source code if you are curious why!)
+    The ``function_hook`` decorator MUST be applied to methods of a :class:`~pymhf.core.structs.PartialStruct`. This class is a thin wrapper around the ``ctypes.Structure`` class, but we require this for the calling functionality to work correctly (check out the source code if you are curious why!)
     The ``static_function_hook`` doesn't have this restriction (but it is permissible)
 
     Because of this, you cannot use the ``function_hook`` decorator on a plain function, it MUST be used on a method!
@@ -237,25 +236,22 @@ To hook or call a function with an overload, append ``.overload(overload_id: str
     import logging
     from typing import Annotated, overload
 
-    import pymhf.core._internal as _internal
     from pymhf import Mod
-    from pymhf.core.hooking import Structure, function_hook
+    from pymhf.core.hooking import function_hook
     from pymhf.core.utils import set_main_window_active
     from pymhf.gui.decorators import gui_button
-    from pymhf.core.structs import Field, partial_struct
+    from pymhf.core.structs import Field, PartialStruct
 
     logger = logging.getLogger()
 
 
-    @partial_struct
-    class TkAudioID(ctypes.Structure):
+    class TkAudioID(PartialStruct):
         mpacName: Annotated[str | None, Field(ctypes.c_char_p)]
         muID: Annotated[int, Field(ctypes.c_uint32)]
         mbValid: Annotated[bool, Field(ctypes.c_bool)]
 
 
-    @partial_struct
-    class cTkAudioManager(Structure):
+    class cTkAudioManager(PartialStruct):
         @function_hook("48 89 5C 24 ? 48 89 6C 24 ? 56 48 83 EC ? 48 8B F1 48 8B C2", overload_id="attenuated")
         @overload
         def Play(
@@ -369,7 +365,7 @@ Function type hints
 ^^^^^^^^^^^^^^^^^^^
 
 As mentioned at the start of this document, it is critical that the functions which are decorated with these two decorators have correct and complete type hints.
-These types MUST be either a ctypes plain type (eg. ``ctypes.c_uint32``), a ctypes pointer to some type, or a class which inherits from ``ctypes.Structure``. Note that the :class:`~pymhf.core.hooking.Structure` inherits from this so a type inheriting from this type is also permissible.
+These types MUST be either a ctypes plain type (eg. ``ctypes.c_uint32``), a ctypes pointer to some type, or a class which inherits from ``ctypes.Structure``. Note that the :class:`~pymhf.core.structs.PartialStruct` inherits from this so a type inheriting from this type is also permissible.
 
 To improve type hinting, it is however possible to specify the type using `typing.Annotated <https://docs.python.org/3/library/typing.html#typing.Annotated>`_.
 For example, instead of writing
@@ -409,7 +405,7 @@ Creating new empty instances of classes
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Often when calling a function from the binary you'll need to pass in a pointer to a class which may be populated with some data.
-pyMHF makes this easy by providing the :py:meth:`Structure.new_empty() <pymhf.core.hooking.Structure.new_empty>` classmethod class which will allocate enough memory for the structure as per its definition and return an instance of the class bound to this memory region.
+pyMHF makes this easy by providing the :py:meth:`PartialStruct.new_empty() <pymhf.core.structs.PartialStruct.new_empty>` classmethod class which will allocate enough memory for the structure as per its definition and return an instance of the class bound to this memory region.
 
 We can see how to use this below:
 
@@ -417,11 +413,9 @@ We can see how to use this below:
 
     import ctypes
     from typing import Annotated
-    from pymhf.core.hooking import Structure
-    from pymhf.core.structs import partial_struct
+    from pymhf.core.structs import PartialStruct
 
-    @partial_struct
-    class Vector(Structure):
+    class Vector(PartialStruct):
         _total_size_ = 0x10
         x: Annotated[ctypes.c_float, 0x0]
         y: Annotated[ctypes.c_float, 0x4]

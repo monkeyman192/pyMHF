@@ -312,6 +312,8 @@
 <li class="toctree-l1"><a class="reference internal" href="inter_mod_functionality.html">Inter-mod functionality</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partial_structs.html">Partial Structs</a></li>
 
+
+
 <li class="toctree-l1"><a class="reference internal" href="container_structs.html">Container Structs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="single_file_mods.html">Single-file mods</a></li>
 <li class="toctree-l1"><a class="reference internal" href="extension_types.html">Extension types</a></li>
@@ -414,7 +416,7 @@ pyMHF provides functionality to allow these detours to be run <em>before</em> or
 <h4><em>After</em> detours<a class="headerlink" href="#after-detours" title="Link to this heading">#</a></h4>
 <p>An <em>after</em> detour is used when you want to have something occur after the original function has been run. This may be to change the return value of the function, or set the state of an internal struct/class so that some function which was calling the original function has the struct/class in a different state.</p>
 <p>Full details on how to provide the information so that pyMHF can find and hook the function can be found <a class="reference internal" href="creating_hook_definitions.html"><span class="doc">here</span></a>.</p>
-<p>In short we use the <a class="reference internal" href="../api/pymhf.core.hooking.html#pymhf.core.hooking.function_hook" title="pymhf.core.hooking.function_hook"><code class="xref py py-class docutils literal notranslate"><span class="pre">function_hook</span></code></a> and <a class="reference internal" href="../api/pymhf.core.hooking.html#pymhf.core.hooking.static_function_hook" title="pymhf.core.hooking.static_function_hook"><code class="xref py py-class docutils literal notranslate"><span class="pre">static_function_hook</span></code></a> decorators to define functions which themselves can then be used as decorators for the detour in the Mod instance.</p>
+<p>In short we use the <code class="xref py py-class docutils literal notranslate"><span class="pre">function_hook</span></code> and <code class="xref py py-class docutils literal notranslate"><span class="pre">static_function_hook</span></code> decorators to define functions which themselves can then be used as decorators for the detour in the Mod instance.</p>
 </section>
 </section>
 <section id="non-hooking-functionality">

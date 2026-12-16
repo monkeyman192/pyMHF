@@ -312,6 +312,8 @@
 <li class="toctree-l1"><a class="reference internal" href="inter_mod_functionality.html">Inter-mod functionality</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partial_structs.html">Partial Structs</a></li>
 
+
+
 <li class="toctree-l1"><a class="reference internal" href="container_structs.html">Container Structs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="single_file_mods.html">Single-file mods</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Extension types</a></li>
@@ -403,8 +405,7 @@
 This can make calling functions much cleaner and simpler:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># function definition:</span>
 
-<span class="nd">@partial_struct</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">cTkAudioManager</span><span class="p">(</span><span class="n">Structure</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">cTkAudioManager</span><span class="p">(</span><span class="n">PartialStruct</span><span class="p">):</span>
     <span class="nd">@function_hook</span><span class="p">(</span><span class="s2">"4C 89 44 24 ? 55 53 56 57 41 55 41 56 48 8D 6C 24"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">RegisterNamedAudioObject</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -510,8 +511,7 @@ The <code class="docutils literal notranslate"><span class="pre">value</span></c
     <span class="n">ON</span> <span class="o">=</span> <span class="mi">1</span>
     <span class="n">UNDEFINED</span> <span class="o">=</span> <span class="mi">2</span>
 
-<span class="nd">@partial_struct</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">Test</span><span class="p">(</span><span class="n">ctypes</span><span class="o">.</span><span class="n">Structure</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Test</span><span class="p">(</span><span class="n">PartialStruct</span><span class="p">):</span>
     <span class="n">a</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">c_enum32</span><span class="p">[</span><span class="n">States</span><span class="p">],</span> <span class="mh">0x0</span><span class="p">]</span>
     <span class="n">b</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">ctypes</span><span class="o">.</span><span class="n">c_uint32</span><span class="p">,</span> <span class="mh">0x10</span><span class="p">]</span>
 </pre></div>

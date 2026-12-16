@@ -312,6 +312,8 @@
 <li class="toctree-l1"><a class="reference internal" href="inter_mod_functionality.html">Inter-mod functionality</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partial_structs.html">Partial Structs</a></li>
 
+
+
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Container Structs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="single_file_mods.html">Single-file mods</a></li>
 <li class="toctree-l1"><a class="reference internal" href="extension_types.html">Extension types</a></li>
@@ -394,21 +396,23 @@
 <p>These are not truly structs in any real sense, however they exist to contain a number of fields (whether they are that way in binary in question or not).</p>
 <p>The best way to understand this is with an example:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.structs</span><span class="w"> </span><span class="kn">import</span> <span class="n">CntainerStruct</span><span class="p">,</span> <span class="n">Pattern</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymhf.core.structs</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContainerStruct</span><span class="p">,</span> <span class="n">Pattern</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">GlobalData</span><span class="p">(</span><span class="n">ContainerStruct</span><span class="p">):</span>
     <span class="n">memory_manager</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">MemManager</span><span class="p">,</span> <span class="n">Pattern</span><span class="p">(</span><span class="s2">"48 8D 0D ? ? ? ? 44 88 35 ? ? ? ? C7 05"</span><span class="p">)]</span>
     <span class="n">ui_manager</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="n">UIManager</span><span class="p">,</span> <span class="n">Pattern</span><span class="p">(</span><span class="s2">"48 8D 0D ? ? ? ? E8 ? ? ? ? B2 ? 48 8D 0D"</span><span class="p">)]</span>
 </pre></div>
 </div>
-<p>In the above example <code class="docutils literal notranslate"><span class="pre">MemManager</span></code> and <code class="docutils literal notranslate"><span class="pre">UIManager</span></code> would be classes which subclass from <a class="reference internal" href="../api/pymhf.core.hooking.html#pymhf.core.hooking.Structure" title="pymhf.core.hooking.Structure"><code class="xref py py-class docutils literal notranslate"><span class="pre">Structure</span></code></a> (which itself just subclasses from <code class="docutils literal notranslate"><span class="pre">ctypes.Structure</span></code>).</p>
+<p>In the above example <code class="docutils literal notranslate"><span class="pre">MemManager</span></code> and <code class="docutils literal notranslate"><span class="pre">UIManager</span></code> would be classes which subclass from <a class="reference internal" href="../api/pymhf.core.structs.html#pymhf.core.structs.PartialStruct" title="pymhf.core.structs.PartialStruct"><code class="xref py py-class docutils literal notranslate"><span class="pre">PartialStruct</span></code></a> (which itself just subclasses from <code class="docutils literal notranslate"><span class="pre">ctypes.Structure</span></code>).</p>
 <p>The byte pattern for each field generally will have the following structure:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>48 8D 0D      ? ? ? ?               44 88 35 ? ? ? ? C7 05
 Operator      Relative offset       Extra bytes
 </pre></div>
 </div>
 <p>As with the byte patterns for functions, this can be found using one of a few plugins for Ghidra or IDA.</p>
-<p>If the operator isn’t 3 bytes, and the relative offset isn’t 4 bytes, these values can be modified as arguments to the <code class="docutils literal notranslate"><span class="pre">Pattern</span></code> dataclass, but generally the defaults will suffice.</p>
+<p>pyMHF will analyze the first non-wildcard bytes of the pattern (so in the above example <code class="docutils literal notranslate"><span class="pre">&quot;48</span> <span class="pre">8D</span> <span class="pre">0D&quot;</span></code>), and disassemble the bytes to determine the actual length of the instruction the location of the destination, as well as whether the jump is relative or not.
+This info is then used to automatically get the offset and store it in the offset cache.</p>
+<p>That being said, if the opcode is not at the immediate start of the byte pattern you can specify the <code class="docutils literal notranslate"><span class="pre">opcode_offset:</span> <span class="pre">int</span></code> argument of <code class="docutils literal notranslate"><span class="pre">Pattern</span></code>. You can also specify the <code class="docutils literal notranslate"><span class="pre">address_size:</span> <span class="pre">int</span></code> argument which will be used in case the opcode can’t be resolved. This is not recommnded however.</p>
 </section>
 
 

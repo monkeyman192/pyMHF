@@ -312,6 +312,8 @@
 <li class="toctree-l1"><a class="reference internal" href="inter_mod_functionality.html">Inter-mod functionality</a></li>
 <li class="toctree-l1"><a class="reference internal" href="partial_structs.html">Partial Structs</a></li>
 
+
+
 <li class="toctree-l1"><a class="reference internal" href="container_structs.html">Container Structs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="single_file_mods.html">Single-file mods</a></li>
 <li class="toctree-l1"><a class="reference internal" href="extension_types.html">Extension types</a></li>
@@ -407,6 +409,9 @@
 <li><p>Other small changes to typing to hopefully make type checkers more happy and accurate.</p></li>
 <li><p>Fixed an issue where selecting the option to change the mod page when running <code class="docutils literal notranslate"><span class="pre">pymhf</span> <span class="pre">config</span></code> and then cancelling out caused the path to be set to an empty string.</p></li>
 <li><p>Added a “Mod Info” section to the automatic GUI which displays standard mod metadata attributes as well as custom ones.</p></li>
+<li><p>Completely re-wrote and re-structured how partial structs work. This has greatly improved how inheritence works, allowing for much more flexible use cases. See <a class="reference internal" href="partial_structs.html"><span class="doc">here</span></a> for the full details.</p></li>
+<li><p>Fixed the typing on the <code class="docutils literal notranslate"><span class="pre">&#64;no_gui</span></code> decorator.</p></li>
+<li><p>Fixed an issue with the <a class="reference internal" href="../api/pymhf.core.structs.html#pymhf.core.structs.Pattern" title="pymhf.core.structs.Pattern"><code class="xref py py-class docutils literal notranslate"><span class="pre">Pattern</span></code></a> class where it didn’t get the correct offset if the opcode at the start of the byte pattern was 2 bytes. The arguments for this has also changed so that the initial opcodes are disassembled and parsed to enable much more flexible reading.</p></li>
 </ul>
 </section>
 <section id="id5">
