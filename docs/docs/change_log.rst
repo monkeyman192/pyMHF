@@ -18,6 +18,9 @@ Current (0.2.6.dev)
 - Other small changes to typing to hopefully make type checkers more happy and accurate.
 - Fixed an issue where selecting the option to change the mod page when running ``pymhf config`` and then cancelling out caused the path to be set to an empty string.
 - Added a "Mod Info" section to the automatic GUI which displays standard mod metadata attributes as well as custom ones.
+- Completely re-wrote and re-structured how partial structs work. This has greatly improved how inheritence works, allowing for much more flexible use cases. See :doc:`here </docs/partial_structs>` for the full details.
+- Fixed the typing on the ``@no_gui`` decorator.
+- Fixed an issue with the :py:class:`~pymhf.core.structs.Pattern` class where it didn't get the correct offset if the opcode at the start of the byte pattern was 2 bytes. The arguments for this has also changed so that the initial opcodes are disassembled and parsed to enable much more flexible reading.
 
 0.2.5 (21/10/2026)
 ------------------
@@ -32,7 +35,6 @@ Current (0.2.6.dev)
 - Fixed an issue with nested groups. (`#123 <https://github.com/monkeyman192/pyMHF/issues/123>`_)
 - Dropped support for python 3.9. It has been EOL for quite some time so this is a long time coming really. ``from __future__ import annotations`` should no longer be required.
 - Added support for python 3.14 and above. This was achieved by updating pyrun-injected to 0.2.1 which fixes many of the injection issues we had before.
-- Completely re-wrote and re-structured how partial structs work. This has greatly improved how inheritence works, allowing for much more flexible use cases. See :doc:`here </docs/partial_structs>` for the full details.
 
 0.2.4 (16/08/2026)
 ------------------

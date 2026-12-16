@@ -11,7 +11,6 @@ from logging import getLogger
 from typing import (
     Annotated,
     ForwardRef,
-    Literal,
     Type,
     Union,
     get_args,
@@ -28,8 +27,7 @@ from typing_extensions import (
     get_type_hints,
 )
 
-import pymhf.core._internal as _internal
-from pymhf.core._internal import BASE_ADDRESS, IS_INJECTED
+from pymhf.core import _internal
 from pymhf.core._types import (
     DetourTime,
     HookProtocol,
@@ -37,22 +35,51 @@ from pymhf.core._types import (
 from pymhf.core.functions import FuncDef, _get_funcdef
 from pymhf.core.memutils import find_pattern_in_binary, get_addressof, map_struct
 from pymhf.extensions.ctypes import CTYPES
+from pymhf.utils.iced import get_opcode_details
 
 logger = getLogger(__name__)
+
+if sys.version_info >= (3, 14):
+    # In python 3.14+ the location of annotations has changed, so use the proper helper functions to get the
+    # actual annotations.
+    import annotationlib
+
+    def _get_namespace_annotation(namespace: dict) -> dict:
+        if (annotation := annotationlib.get_annotate_from_class_namespace(namespace)) is not None:
+            return annotationlib.call_annotate_function(annotation, annotationlib.Format.FORWARDREF)
+        return {}
+else:
+    # For python 3.10-3.13 we can simply extract the annotations directly from the namespace.
+    def _get_namespace_annotation(namespace: dict) -> dict:
+        return dict(namespace.get("__annotations__", {}))
+
 
 # A list of attibutes we never want to copy over from the base class.
 _IGNORABLE_ATTRIBUTES = {
     "__annotations__",
+    "__annotate__",
+    "__annotate_func__",
+    "__annotations_cache__",
     "__dict__",
     "__weakref__",
     "__module__",
     "__qualname__",
+    "__classcell__",
+    "__classdictcell__",
+    "__firstlineno__",
+    "__static_attributes__",
+    "__doc__",
     "_fields_",
     "_pack_",
     "_partial_fields_",
     "_partial_attributes_",
     "_ctypes_root_",
-    "__classcell__",
+}
+
+ADDRESS_SIZES: dict[int, type[ctypes._SimpleCData]] = {
+    1: ctypes.c_uint8,
+    2: ctypes.c_uint16,
+    4: ctypes.c_uint32,
 }
 
 # A list of structs pending definition.
@@ -73,24 +100,39 @@ class Field:
 @dataclass
 class Pattern:
     pattern: str
-    address_offset: int = 3
-    address_dtype: (
-        type[ctypes.c_uint16]  # for 32 bit binaries... Maybe?
-        | type[ctypes.c_uint32]  # For 64 bit binaries normally.
-        | type[ctypes.c_uint64]
-    ) = ctypes.c_uint32
-    address_type: Literal["relative", "absolute"] = "relative"
+    opcode_offset: int = 0
+    address_size: int | None = None
+
+    def calculate_parameters(self) -> tuple[int, type[ctypes._SimpleCData], int, bool]:
+        """Calculate the parameters for finding the offset based on the opcode found at opcode_offset."""
+        opcode_bytes = self.pattern[self.opcode_offset :].partition("?")[0].strip()
+        opcode_details = get_opcode_details(opcode_bytes)
+
+        if opcode_details.displacement_offset is not None and opcode_details.displacement_size is not None:
+            return (
+                opcode_details.displacement_offset,
+                ADDRESS_SIZES[opcode_details.displacement_size],
+                opcode_details.length,
+                opcode_details.is_ip_rel_memory_operand,
+            )
+        logger.error(
+            f"Cannot determine the offset of the address automatically from the opcode {opcode_bytes}"
+        )
+        # Return some (hopefully) sensible defaults
+        disp_offset = len(opcode_bytes.split(" "))
+        disp_size = self.address_size or 4
+        return (disp_offset, ADDRESS_SIZES[disp_size], disp_offset + disp_size, True)
 
 
-# TODO: Fix the issue of the address_offset not being 3 not getting the right offsets.
 class ContainerStruct:
     """
-    Base class which, when inherited will automatically find any fields which are
+    Base class which, when inherited will automatically find any fields which are included in the class
+    annotation.
     This will also utilise the pattern cache so the lookup within the binary only occurs once per unique
     exe."""
 
     def __init_subclass__(cls):
-        if not IS_INJECTED:
+        if not _internal.IS_INJECTED:
             # If the class is getting initialised but we aren't running within an injected process then we
             # won't actually be able to find any of the fields.
             # Simply return and this will be called again automatically once injected.
@@ -108,19 +150,16 @@ class ContainerStruct:
                     raise ValueError(f"The field {field_name!r} has an invalid annotation: {annotation}")
                 if isinstance(field_meta, Pattern):
                     pattern = field_meta.pattern
-                    address_offset = field_meta.address_offset
-                    address_dtype = field_meta.address_dtype
-                    address_type = field_meta.address_type
+                    params = field_meta.calculate_parameters()
+                    address_offset, address_dtype, instruction_length, is_relative = params
 
                     # Find the pattern in the binary
                     patt_addr = find_pattern_in_binary(pattern, False)
                     if patt_addr:
-                        start_addr = BASE_ADDRESS + patt_addr
+                        start_addr = _internal.BASE_ADDRESS + patt_addr
                         rel_offset = address_dtype.from_address(start_addr + address_offset)
-                        if address_type == "relative":
-                            abs_offset = (
-                                start_addr + rel_offset.value + address_offset + ctypes.sizeof(address_dtype)
-                            )
+                        if is_relative:
+                            abs_offset = start_addr + rel_offset.value + instruction_length
                         else:
                             abs_offset = rel_offset.value
                         setattr(cls, field_name, map_struct(abs_offset, field_type))
@@ -178,7 +217,7 @@ class PartialStructMeta(type(ctypes.Structure)):
         unresolved_fields: dict[str, tuple[ForwardRef, int]] = {}
         # The namespace contains the annotations for the class.
         # We will iterate over it and extract the actual field info from it.
-        for field_name, annotation in namespace.get("__annotations__", {}).items():
+        for field_name, annotation in _get_namespace_annotation(namespace).items():
             if get_origin(annotation) is Annotated:
                 field_type, field_meta, *extra = get_args(annotation)
                 if extra:

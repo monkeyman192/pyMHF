@@ -9,7 +9,7 @@ import pywinctl as pwc
 import win32gui
 import win32process
 
-import pymhf.core._internal as _internal
+from pymhf.core import _internal
 
 logger = logging.getLogger(__name__)
 

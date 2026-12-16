@@ -876,3 +876,22 @@ def test_initialisable_structs():
     assert other_vec.y == 6
     assert other_vec.z == 7
     assert bytes(other_vec) == b"\x05\x00\x00\x00\x06\x00\x00\x00\x07\x00\x00\x00\x00\x00\x00\x00"
+
+
+def test_mapped_struct():
+    class MyVector(PartialStruct):
+        """Vector docstring"""
+
+        _total_size_ = 0x10
+        x: Annotated[int, Field(ctypes.c_uint32, 0x0)]
+        y: Annotated[int, Field(ctypes.c_uint32, 0x4)]
+        z: Annotated[int, Field(ctypes.c_uint32, 0x8)]
+
+    data = bytearray(b"\x01\x00\x00\x00\x02\x00\x00\x00\x03\x00\x00\x00\x04\x00\x00\x00")
+    buf = (ctypes.c_char * len(data)).from_buffer(data)
+    buffer_addr = ctypes.addressof(buf)
+    instance = ctypes.cast(buffer_addr, ctypes.POINTER(MyVector))
+    obj = instance.contents
+    assert obj.x == 1
+    assert obj.y == 2
+    assert obj.z == 3

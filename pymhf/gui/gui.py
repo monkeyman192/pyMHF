@@ -9,8 +9,8 @@ from typing import TypedDict, cast
 import dearpygui.dearpygui as dpg
 import win32gui
 
-import pymhf.core._internal as _internal
 import pymhf.core.caching as cache
+from pymhf.core import _internal
 from pymhf.core._types import pymhfConfig
 from pymhf.core.mod_loader import Mod, ModManager
 from pymhf.gui.hexview import HexView
@@ -530,7 +530,7 @@ class GUI:
             parent=mod_name,
             leaf=True,
             show=self.show_mod_info,
-            tag="mod_info",
+            tag=f"mod_info_{mod_name}",
         ):
             # Add all the normal fields.
             if (author := mod.__author__) is not None:

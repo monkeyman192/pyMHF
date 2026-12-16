@@ -19,17 +19,16 @@ Where ``CTYPES`` is a union of the following types:
 
 .. code-block:: python
 
-    CTYPES = Union[
-        ctypes._SimpleCData,
-        ctypes.Structure,
-        ctypes._Pointer,
-        ctypes._Pointer_orig,
-        ctypes.Array,
-        ctypes.Union,
-        c_enum8,
-        c_enum16,
-        c_enum32,
-    ]
+    CTYPES = (
+        ctypes._SimpleCData
+        | ctypes.Structure
+        | ctypes._Pointer
+        | ctypes.Array
+        | ctypes.Union
+        | c_enum8
+        | c_enum16
+        | c_enum32
+    )
 
 When using the ``Field`` class, the ``datatype`` and ``offset`` values must both be provided.
 This ``offset`` value is relative to the start of any bases classes which may be inherited from (so an absolute position within the struct when considering inheritence).

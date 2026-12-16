@@ -41,7 +41,7 @@ api_server = None
 ready = False
 
 try:
-    import pymhf.core._internal as _internal
+    from pymhf.core import _internal
     from pymhf.utils.config import canonicalize_setting
 
     _internal.IS_INJECTED = True
@@ -429,7 +429,7 @@ except Exception:
         # add a fail-safe to log to the users' home directory so that it at
         # least is logged somewhere.
         # TODO: Document this behaviour.
-        import pymhf.core._internal as _internal
+        from pymhf.core import _internal
 
         with open(op.join(_internal.CWD, "CRITICAL_ERROR.txt"), "w") as f:
             traceback.print_exc(file=f)

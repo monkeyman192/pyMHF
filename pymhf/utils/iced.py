@@ -2,22 +2,18 @@
 
 import logging
 import struct
+from typing import NamedTuple
 
-try:
-    from iced_x86 import (
-        BlockEncoder,
-        Code,
-        Decoder,
-        FastFormatter,
-        Instruction,
-        MemoryOperand,
-        Mnemonic,
-        Register,
-    )
-
-    HAS_ICED = True
-except ImportError:
-    HAS_ICED = False
+from iced_x86 import (
+    BlockEncoder,
+    Code,
+    Decoder,
+    FastFormatter,
+    Instruction,
+    MemoryOperand,
+    Mnemonic,
+    Register,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -112,3 +108,35 @@ def disassemble(data: bytes, ip: int) -> None:
         disasm = formatter.format(instruction)
         logger.info(f"{instruction.ip:016X} {disasm}")
     logger.info("")
+
+
+class InstructionDetails(NamedTuple):
+    length: int
+    displacement_offset: int | None
+    displacement_size: int | None
+    immediate_offset: int | None
+    immediate_size: int | None
+    is_ip_rel_memory_operand: bool
+
+
+def get_opcode_details(instruction: str) -> InstructionDetails:
+    """Take an opcode in bytes and determine the actual instruction length and details from it."""
+    data = bytes.fromhex("".join(instruction))
+    decoder = Decoder(BITS, data + bytes(15), ip=0)
+    instr = decoder.decode()
+    if instr.code == Code.INVALID:
+        raise ValueError("not a valid instruction")
+
+    offsets = decoder.get_constant_offsets(instr)
+
+    print(f"total length : {instr.len}")
+    if offsets.has_displacement:
+        disp = (offsets.displacement_offset, offsets.displacement_size)
+    else:
+        disp = (None, None)
+    if offsets.has_immediate:
+        immediate = (offsets.immediate_offset, offsets.immediate_size)
+    else:
+        immediate = (None, None)
+
+    return InstructionDetails(instr.len, *disp, *immediate, instr.is_ip_rel_memory_operand)

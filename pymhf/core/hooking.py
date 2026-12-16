@@ -11,7 +11,7 @@ from typing import Any, Type
 import cyminhook
 from typing_extensions import deprecated
 
-import pymhf.core._internal as _internal
+from pymhf.core import _internal
 from pymhf.core._types import (
     FUNCDEF,
     CallerHookProtocol,
@@ -22,11 +22,12 @@ from pymhf.core._types import (
     KeyPressProtocol,
     ManualHookProtocol,
 )
+from pymhf.core.functions import FuncDef
 from pymhf.core.memutils import _get_binary_info, find_pattern_in_binary, get_addressof
 
 # Import Structure for temporary backward compatibility.
-from pymhf.core.structs import Structure  # noqa
-from pymhf.utils.iced import HAS_ICED, generate_load_stack_pointer_bytes, get_first_jmp_addr
+from pymhf.core.structs import Structure, function_hook, static_function_hook  # noqa
+from pymhf.utils.iced import generate_load_stack_pointer_bytes, get_first_jmp_addr
 
 logger = logging.getLogger(__name__)
 
@@ -902,12 +903,6 @@ class HookManager:
             # part of the trampoline bytes to capture the RSP register.
             if hook_func_id in self._get_caller_detours:
                 hook = self.hooks[hook_func_id]
-                if not HAS_ICED:
-                    logger.error(
-                        f"Cannot get calling address of {hook_func_id.name} as `iced_x86` package is not "
-                        "installed.\nPlease install and try again."
-                    )
-                    continue
                 # First, get the first jump so we can go to the trampoline bytes.
                 jmp_data = (ctypes.c_char * 0x10).from_address(hook.target)
                 jmp_addr = get_first_jmp_addr(jmp_data.raw, hook.target)
