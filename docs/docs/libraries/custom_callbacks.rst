@@ -71,21 +71,26 @@ It is recommended that theses are implemented in "internal" mods which can be de
     from pymhf.core import DetourTime
     from pymhf.gui.decorators import no_gui
     from pymhf.core.hooking import hook_manager
-    import pymhf.core._internal as _internal
 
     # Internal imports for various constants etc defined by the library.
     import hooks
     import StateEnum
 
+    @dataclass
+    class InternalState(ModState):
+        game_loaded: bool = False
+
+
     @no_gui
     class _INTERNAL_Main(Mod):
+        internal_state = InternalState()
 
         @hooks.cTkFSMState.StateChange.after
         def state_change(self, this, lNewStateID, lpUserData, lbForceRestart):
             if lNewStateID == StateEnum.ApplicationGameModeSelectorState.value:
-                curr_gamestate = _internal.GameState.game_loaded
-                _internal.GameState.game_loaded = True
-                if _internal.GameState.game_loaded != curr_gamestate:
+                curr_gamestate = self.internal_state.game_loaded
+                self.internal_state.game_loaded = True
+                if self.internal_state.game_loaded != curr_gamestate:
                     # Only call this the first time the game loads
                     hook_manager.call_custom_callbacks("MODESELECTOR", DetourTime.AFTER)
                     hook_manager.call_custom_callbacks("MODESELECTOR", DetourTime.NONE)

@@ -41,7 +41,7 @@ api_server = None
 ready = False
 
 try:
-    import pymhf.core._internal as _internal
+    from pymhf.core import _internal
     from pymhf.utils.config import canonicalize_setting
 
     _internal.IS_INJECTED = True
@@ -130,6 +130,7 @@ try:
         ExecutionEndedException,
         custom_exception_handler,
     )
+    from pymhf.core.structs import finalize_pending_structs
 
     try:
         from pymhf.gui.gui import GUI
@@ -320,6 +321,12 @@ try:
 
     mod_manager._assign_mod_instances()
 
+    # At this point we have finished loading all the mods. We need to finalise any structs here in case there
+    # are any dangling references.
+    # Note: If there are any unresolved references this will raise an error. We'll let this happen since it
+    # is a critical error.
+    finalize_pending_structs()
+
     _internal.MAIN_HWND = get_main_window_handle()
 
     for func_name, hook_class in hook_manager.failed_hooks.items():
@@ -422,7 +429,7 @@ except Exception:
         # add a fail-safe to log to the users' home directory so that it at
         # least is logged somewhere.
         # TODO: Document this behaviour.
-        import pymhf.core._internal as _internal
+        from pymhf.core import _internal
 
         with open(op.join(_internal.CWD, "CRITICAL_ERROR.txt"), "w") as f:
             traceback.print_exc(file=f)

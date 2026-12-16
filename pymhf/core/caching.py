@@ -7,7 +7,7 @@ from logging import getLogger
 
 from pymem.ressources.structure import MODULEINFO
 
-import pymhf.core._internal as _internal
+from pymhf.core import _internal
 
 logger = getLogger(__name__)
 

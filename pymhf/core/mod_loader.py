@@ -22,7 +22,7 @@ import keyboard
 from packaging.version import InvalidVersion
 from packaging.version import parse as parse_version
 
-import pymhf.core._internal as _internal
+from pymhf.core import _internal
 from pymhf.core._types import CustomTriggerProtocol, HookProtocol, KeyPressProtocol
 from pymhf.core.errors import NoSaveError
 from pymhf.core.hooking import HookManager

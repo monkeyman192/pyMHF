@@ -55,7 +55,7 @@ def gui_combobox(label: str, items: list[str] | None = None):
     logger.warning("@gui_combobox is no longer supported. Use @ENUM instead to bind to an enum or list.")
 
 
-def no_gui(cls: "Mod"):
+def no_gui(cls: "type[Mod]"):
     """Mark the mod as not requiring a tab in the gui."""
     cls._no_gui = True
     return cls

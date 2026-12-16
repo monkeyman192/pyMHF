@@ -2,7 +2,7 @@ from ctypes import CFUNCTYPE, WinDLL
 from logging import getLogger
 from typing import Any
 
-import pymhf.core._internal as _internal
+from pymhf.core import _internal
 from pymhf.core._types import FUNCDEF
 from pymhf.core.errors import UnknownFunctionError
 from pymhf.core.memutils import _get_binary_info, find_pattern_in_binary

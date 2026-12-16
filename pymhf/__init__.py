@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import argparse
 import os
 import os.path as op
@@ -7,12 +9,10 @@ import sys
 from enum import Enum
 from importlib import import_module
 from importlib.metadata import PackageNotFoundError, entry_points, version
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import questionary
 
-from .core._types import FUNCDEF  # noqa
-from .core.hooking import FuncHook  # noqa
 from .core.mod_loader import Mod, ModState  # noqa
 from .main import load_mod_file, load_module, run_module  # noqa
 from .utils.imports import SPHINX_AUTODOC_RUNNING
@@ -21,6 +21,9 @@ try:
     __version__ = version("pymhf")
 except PackageNotFoundError:
     pass
+
+if TYPE_CHECKING:
+    from tkinter import Tk, filedialog
 
 try:
     from tkinter import Tk, filedialog

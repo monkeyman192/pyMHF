@@ -9,8 +9,8 @@ import pymem
 import pymem.pattern
 from pymem.ressources.structure import MODULEINFO
 
-import pymhf.core._internal as _internal
 import pymhf.core.caching as cache
+from pymhf.core import _internal
 from pymhf.extensions.ctypes import CTYPES
 
 __all__ = ["getsize", "get_addressof", "map_struct", "find_pattern_in_binary"]
@@ -288,6 +288,7 @@ def find_pattern_in_binary(
             _offset = _offset[0]
         _offset = _offset - module.lpBaseOfDll
     else:
+        logger.error(f"Could not find the pattern {pattern} for binary {binary}")
         return None
     # Cache even if there is no result (so we don't repeatedly look for it when it's not there in case there
     # is an issue.)

@@ -20,8 +20,7 @@ This can make calling functions much cleaner and simpler:
 
     # function definition:
 
-    @partial_struct
-    class cTkAudioManager(Structure):
+    class cTkAudioManager(PartialStruct):
         @function_hook("4C 89 44 24 ? 55 53 56 57 41 55 41 56 48 8D 6C 24")
         def RegisterNamedAudioObject(
             self,
@@ -140,8 +139,7 @@ For example, consider the following code:
         ON = 1
         UNDEFINED = 2
 
-    @partial_struct
-    class Test(ctypes.Structure):
+    class Test(PartialStruct):
         a: Annotated[c_enum32[States], 0x0]
         b: Annotated[ctypes.c_uint32, 0x10]
 
