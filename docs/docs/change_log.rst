@@ -1,8 +1,8 @@
 Change Log
 ==========
 
-Current (0.2.6.dev)
--------------------
+0.2.6 (17/12/2026)
+------------------
 
 - Added a few new command line arguments to allow customising what features are enabled. (`#129 <https://github.com/monkeyman192/pyMHF/issues/129>`_)
 - Fixed an issue with importing mods where the name of the python file didn't end with ``.py`` (ie. lowercase).

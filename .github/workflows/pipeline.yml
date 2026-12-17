@@ -27,6 +27,7 @@ jobs:
           {version: '3.12'},
           {version: '3.13'},
           {version: '3.14'},
+          # {version: '3.15'},  # TODO: Add this once dearpygui supports python 3.15
         ]
     steps:
       - uses: actions/checkout@v4
